@@ -6,12 +6,10 @@
   - name: "red-hat-data-services/kubeflow"
   - name: "red-hat-data-services/kuberay"
   - name: "red-hat-data-services/kueue"
-  - name: "red-hat-data-services/data-science-pipelines"
   - name: "red-hat-data-services/ml-metadata"
   - name: "red-hat-data-services/modelmesh"
   - name: "red-hat-data-services/training-operator"
   - name: "red-hat-data-services/trustyai-explainability"
-  - name: "red-hat-data-services/data-science-pipelines-operator"
   - name: "red-hat-data-services/rest-proxy"
   - name: "red-hat-data-services/odh-model-controller"
   - name: "red-hat-data-services/modelmesh-runtime-adapter"
@@ -28,8 +26,6 @@
   - name: "red-hat-data-services/ai-gateway-payload-processing"
   - name: "red-hat-data-services/kube-rbac-proxy"
   - name: "red-hat-data-services/ilab-on-ocp"
-    targetFilePath: "renovate.json"
-  - name: "red-hat-data-services/argo-workflows"
     targetFilePath: "renovate.json"
   - name: "red-hat-data-services/kube-auth-proxy"
     targetFilePath: ".github/renovate.json5"
@@ -110,4 +106,19 @@
   - name: "red-hat-data-services/lm-evaluation-harness"
   - name: "red-hat-data-services/openvino_model_server"
   - name: "red-hat-data-services/rhoai-mcp"
+  # Still without a component-specific config until its onboarding lands
+  # (blocked on the requirements.txt elimination).
   - name: "red-hat-data-services/pipelines-components"
+
+- renovate-config: "renovate/data-science-pipelines-renovate-distribution.json"
+  sync-repositories:
+  - name: "red-hat-data-services/data-science-pipelines"
+
+- renovate-config: "renovate/data-science-pipelines-operator-renovate-distribution.json"
+  sync-repositories:
+  - name: "red-hat-data-services/data-science-pipelines-operator"
+
+- renovate-config: "renovate/argo-workflows-renovate-distribution.json"
+  sync-repositories:
+  - name: "red-hat-data-services/argo-workflows"
+    targetFilePath: "renovate.json"
