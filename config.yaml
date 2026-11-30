@@ -60,6 +60,7 @@
   - name: "red-hat-data-services/models-perf-benchmark-data"
   - name: "red-hat-data-services/vllm-orchestrator-gateway"
   - name: "red-hat-data-services/workbenches"
+  - name: "red-hat-data-services/kv-cache-evictor"
 
 - renovate-config: "renovate/llm-d-renovate-distribution.json"
   sync-repositories:
