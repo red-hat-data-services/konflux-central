@@ -82,7 +82,7 @@ class GarakConfigTests(unittest.TestCase):
         self.assertEqual(parameters["build-args-file"], ".konflux/cpu-ubi9.conf")
         self.assertNotIn("build-args", parameters)
 
-    def test_pipeline_retains_all_architectures(self):
+    def test_pipeline_uses_supported_pr_architectures(self):
         pipeline = yaml.safe_load(PIPELINE.read_text())
         parameters = {
             parameter["name"]: parameter["value"]
@@ -93,8 +93,6 @@ class GarakConfigTests(unittest.TestCase):
             {
                 "linux/x86_64",
                 "linux-d160-m2xlarge/arm64",
-                "linux/ppc64le",
-                "linux/s390x",
             },
         )
 
