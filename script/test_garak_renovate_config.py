@@ -82,7 +82,9 @@ class GarakConfigTests(unittest.TestCase):
         self.assertEqual(parameters["build-args-file"], ".konflux/cpu-ubi9.conf")
         self.assertNotIn("build-args", parameters)
 
-    def test_pipeline_retains_all_architectures(self):
+    def test_pipeline_matches_p01_cluster_architectures(self):
+        # The PR pipelines run on the P01 cluster, which has no Power or Z
+        # build infrastructure. Only x86_64 and arm64 can build.
         pipeline = yaml.safe_load(PIPELINE.read_text())
         parameters = {
             parameter["name"]: parameter["value"]
@@ -93,8 +95,6 @@ class GarakConfigTests(unittest.TestCase):
             {
                 "linux/x86_64",
                 "linux-d160-m2xlarge/arm64",
-                "linux/ppc64le",
-                "linux/s390x",
             },
         )
 
