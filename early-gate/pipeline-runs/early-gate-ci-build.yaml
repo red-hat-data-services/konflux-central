@@ -1,0 +1,158 @@
+apiVersion: tekton.dev/v1
+kind: PipelineRun
+metadata:
+  annotations:
+    build.appstudio.redhat.com/commit_sha: '{{revision}}'
+    build.appstudio.redhat.com/target_branch: '{{target_branch}}'
+    pipelinesascode.tekton.dev/cancel-in-progress: "true"
+    pipelinesascode.tekton.dev/max-keep-runs: "3"
+    pipelinesascode.tekton.dev/on-event: "[issue_comment]"
+    pipelinesascode.tekton.dev/on-comment: "(?m)^/early-gate(-build)?$"
+    # Fires on every push to an open PR.  This run does not build anything
+    # itself - it orchestrates: it reads the leader PR, forks an ephemeral
+    # eg-* branch from the right source branch, kicks operator-processor at
+    # it, and then watches for the PaC build that
+    # rhods-operator-gap-eg-push.yaml starts once the processor has pinned the
+    # component digests.
+    #
+    # Any base branch except an ephemeral one.  This used to read
+    # `target_branch == "main" || target_branch == "stable"`, which meant a PR
+    # against a dev branch started no gate run at all - and, had the CEL alone
+    # been widened, resolve-group-configuration would still have forked the
+    # ephemeral branch from main or stable and gated code the PR does not
+    # contain.  Both halves move together: triggering-branch below carries the
+    # base branch into the pipeline, which forks from it.
+    #
+    # The eg- exclusion is a recursion guard.  The gate's own writes are
+    # pushes, not pull requests, so nothing today opens a PR against an
+    # eg-* branch - but a human doing so by hand would otherwise start a gate
+    # run whose first act is to fork from a branch the gate is about to delete.
+  labels:
+    appstudio.openshift.io/application: gated-artifacts-promoter
+    appstudio.openshift.io/component: early-gate-build
+    pipelines.appstudio.openshift.io/type: build
+  name: early-gate-ci-build
+  namespace: rhoai-tenant
+spec:
+  # 10h, not an arbitrary round number.  This has to cover the sum of every
+  # monitor budget in early-gate-component-pipeline.yaml plus the work
+  # between them, because the gate's blocks run in series:
+  #
+  #     init .. trigger-operator-processor        ~2 min
+  #     monitor-operator-processor               <= 30   (processor-timeout-minutes)
+  #     monitor-operator-build                   <= 270  (build-timeout-minutes)
+  #     clone / fork / update / process / verify  ~8
+  #     push-bundle-to-ephemeral-branch           ~1
+  #     monitor-bundle-build                     <= 90   (bundle-build-timeout-minutes)
+  #     fork / fbc-process / verify-fbc          ~10
+  #     push-fbc-to-ephemeral-branch              ~1
+  #     monitor-fbc-build                        <= 150  (fbc-build-timeout-minutes)
+  #                                              -------
+  #                                               ~562 min  (9h22m)
+  #
+  # 600 leaves ~38 minutes of slack.  That margin is for queueing - a block
+  # does not start the moment the one before it ends - not for a monitor
+  # overrunning, which cannot happen: each monitor enforces its own budget.
+  #
+  # This number is downstream of those budgets and has no independent
+  # meaning.  Changing one of them without redoing this arithmetic is the
+  # bug: at 3h the pipeline could not even reach Block 2 on a cold operator
+  # build, and run 3 timed out monitor-operator-build at 90 minutes while
+  # cleanup deleted the ephemeral branch out from under a build that was
+  # still running.  Raising a task budget without raising this one just
+  # moves the failure to the launcher.
+  #
+  # 6h -> 10h came with konflux-central#56, which raised all four monitors
+  # so that the gate's budgets fit a four-architecture build.  The operator
+  # and FBC builds are both pinned to x86_64 for now; the budgets are not,
+  # deliberately, so restoring the platform matrix is a change to the push
+  # files alone.
+  timeouts:
+    pipeline: 10h
+  params:
+  # The leader PR the gate is running for.  gated-artifacts-promoter lives in
+  # red-hat-data-services, not rhoai-rhtap - only the component PRs it lists
+  # are rhoai-rhtap repos.
+  - name: leader-pr-repo
+    value: "red-hat-data-services/gated-artifacts-promoter"
+  # Hardcoded for the POC.  Leader PR #4 lists rhods-operator-gap among its
+  # child PRs, so resolve-group-configuration resolves source-branch=main; #5
+  # lists four components and no operator, so it resolves source-branch=stable.
+  # Once the Leader PR Manager drives this, it supplies the number.
+  - name: leader-pr-number
+    value: "{{pull_request_number}}"
+  - name: leader-pr-commit
+    value: "{{revision}}"
+  - name: operator-repo
+    value: "red-hat-data-services/rhods-operator"
+  # Omit rhoai-version: the pipeline discovers the highest downstream rhoai-X.Y.
+  - name: konflux-central-revision
+    value: main
+  # enable-group-snapshot used to be set to "false" here, because the snapshot
+  # block could not complete: generate-snapshot resolved digests through the
+  # anonymous Quay API against a private quay.io/rhoai, and
+  # resolve-group-configuration exited 1 because gated-artifacts-promoter is
+  # absent from component_repo_map.json.  Both are fixed - the snapshot now
+  # authenticates with the read-only robot below, and an unresolvable leader
+  # repo yields an empty group instead of a failure - so the block runs
+  # unconditionally and the parameter no longer exists.
+  # RHAI-20286: monitor queries Konflux; EG reuses its component-level receipts.
+  # Enable after the snapshot task supports monitor mode and the monitor has
+  # successfully published fresh build-observations on the Leader branch.
+  - name: build-status-source
+    value: monitor
+  - name: gate-mode
+    value: "promotion-gates"
+  - name: monitor-evidence-max-age-seconds
+    value: "5400"
+  - name: devops-shared-resources-revision
+    value: main
+  - name: trigger-eg-tests
+    value: "true"
+  pipelineRef:
+    resolver: git
+    params:
+    - name: url
+      value: https://github.com/red-hat-data-services/konflux-central.git
+    - name: revision
+      value: main
+    - name: pathInRepo
+      value: early-gate/early-gate-component-pipeline.yaml
+  taskRunTemplate:
+    serviceAccountName: build-pipeline-early-gate-build
+  workspaces:
+  # Per-run shared storage for group configuration and reports, not task results.
+  # Use the tenant's default StorageClass; emptyDir cannot span TaskRun pods.
+  - name: gate-data
+    volumeClaimTemplate:
+      spec:
+        accessModes:
+        - ReadWriteOnce
+        resources:
+          requests:
+            storage: 1Gi
+  # Deliberately not git_auth_secret.  resolve-group-configuration,
+  # fork-operator-branch, trigger-operator-processor-on-ephemeral-branch and
+  # monitor-operator-build all read $(workspaces.github-credentials.path)/token,
+  # and the third of those dispatches a workflow, which needs actions:write.
+  # The PaC token is minted from the PaC GitHub App installation for git
+  # operations and does not carry that scope.
+  #
+  # eg-github-token is a separately-created secret in rhoai-tenant whose single
+  # key is already named 'token', so no items: projection is needed here.
+  - name: github-credentials
+    secret:
+      secretName: eg-github-token
+  # The RHOAI Quay read-only robot, consumed by generate-snapshot.  quay.io/rhoai
+  # is private, so without it the snapshot resolves no component digests at all.
+  #
+  # A dockerconfigjson secret projects its key verbatim, which is what the task
+  # looks for - it reads $(workspaces.basic-auth.path)/.dockerconfigjson and
+  # hands it to skopeo as --authfile - so again no items: projection.
+  - name: quay-credentials
+    secret:
+      secretName: quay-promotion-gates
+  - name: konflux-credentials
+    secret:
+      secretName: eg-konflux-read-token
+status: {}

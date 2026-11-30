@@ -1,0 +1,86 @@
+# Early Gate Block 4 launcher - the smoke test.
+#
+# Comment "/early-gate-test" on a leader PR and this runs the smoke suite
+# against the catalog the gate built for that PR.
+#
+# Same mechanism as opendatahub-io/odh-konflux-central's
+# early-gate/early-gate-ci-test.yaml, placed differently.  ODH's lives in the
+# operator repository and fires on operator PRs, because ODH has no leader PR.
+# RHOAI does, and the leader PR is where the gate posts its verdict - so
+# putting the launcher here means the trigger and the result are on the same
+# page, rather than commenting in one repository and reading in another.
+#
+# It also means the leader PR number does not have to be configured: PaC
+# supplies it, so this file works for every leader PR without editing.
+#
+# Lives on the leader PR's head branch on purpose.  PaC resolves .tekton/ from
+# the head of the PR the comment is on, not from the base, so a copy on main
+# would not fire for a PR whose head branch lacks it - and a copy here fires
+# for this PR without touching main.
+#
+apiVersion: tekton.dev/v1
+kind: PipelineRun
+metadata:
+  annotations:
+    build.appstudio.redhat.com/commit_sha: '{{revision}}'
+    build.appstudio.redhat.com/target_branch: '{{target_branch}}'
+    pipelinesascode.tekton.dev/max-keep-runs: "3"
+    # Not cancel-in-progress: a smoke run occupies a cluster for hours, and
+    # check-ongoing-jobs already refuses to queue a second one
+    pipelinesascode.tekton.dev/on-event: "[issue_comment]"
+    pipelinesascode.tekton.dev/on-comment: "(?m)^/early-gate-test(s)?"
+  # TODO(prod): gated-artifacts-promoter is not onboarded to Konflux yet, so
+  # these three and the service account below are placeholders.  The repository
+  # needs the PaC GitHub App installed and a Repository CR in the tenant; until
+  # then this file is inert and a comment does nothing.  ODH's equivalent uses a
+  # dedicated early-gate-ci Component for exactly this purpose.
+  labels:
+    appstudio.openshift.io/application: gated-artifacts-promoter
+    appstudio.openshift.io/component: early-gate-build
+    pipelines.appstudio.openshift.io/type: test
+  name: early-gate-ci-test
+  namespace: rhoai-tenant
+spec:
+  # Longer than the build pipeline's blocks because a smoke suite is hours, not
+  # minutes.  monitor-jenkins-job enforces its own budget inside this.
+  timeouts:
+    pipeline: 8h
+    tasks: 7h
+  params:
+  # Both supplied by PaC from the comment's own context, so this file does not
+  # hardcode a leader PR the way the build launcher currently does
+  - name: leader-pr-repo
+    value: '{{repo_owner}}/{{repo_name}}'
+  - name: leader-pr-number
+    value: '{{pull_request_number}}'
+  - name: leader-pr-commit
+    value: '{{revision}}'
+  - name: rhoai-version
+    value: rhoai-3.7-ea.1
+  - name: konflux-central-revision
+    value: main
+  # The three image references are deliberately not passed.  A comment carries
+  # no parameters, so resolve-gate-artifacts recovers them from the verdict
+  # comment the build run posted on this same PR.
+  pipelineRef:
+    resolver: git
+    params:
+    - name: url
+      value: https://github.com/red-hat-data-services/konflux-central.git
+    # Pinned to a fixed branch rather than '{{ target_branch }}': target_branch
+    # here is a branch of this repository and would never resolve against
+    # konflux-central.
+    - name: revision
+      value: main
+    - name: pathInRepo
+      value: early-gate/early-gate-test-pipeline.yaml
+  taskRunTemplate:
+    serviceAccountName: build-pipeline-early-gate-build
+  workspaces:
+  # Deliberately not git_auth_secret.  resolve-gate-artifacts reads the leader
+  # PR's comments and the monitors dispatch workflows, which needs actions:write
+  # - a scope the PaC-minted token does not carry.
+  - name: github-credentials
+    secret:
+      secretName: eg-github-token
+status: {}
