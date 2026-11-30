@@ -45,6 +45,16 @@
       "matchBaseBranches": ["rhoai-3.5"],
       "enabled": true,
       "allowedVersions": "/^3\\.5\\.\\d+-\\d+$/"
+    },
+    {
+      "matchManagers": ["custom.regex"],
+      "matchFileNames": ["konflux/cpu-ubi9.conf"],
+      "matchPackageNames": ["quay.io/aipcc/base-images/**"],
+      "matchBaseBranches": ["rhoai-3.6"],
+      "enabled": true,
+      "versioning": "regex:^(?<major>\\d+)\\.(?<minor>\\d+)$",
+      "allowedVersions": "/^3\\.6$/",
+      "pinDigests": true
     }
   ],
   // Only target main branch + branches that are past code freeze.
