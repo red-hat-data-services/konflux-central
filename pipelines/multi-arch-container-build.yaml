@@ -711,7 +711,7 @@ spec:
           - name: url
             value: https://github.com/konflux-ci/build-definitions.git
           - name: revision
-            value: 8fed8ffff0ff01a8bd8d5ca2049e538c642f2d05
+            value: aa31ebe0d96e60c4ee9ef0e80d8ee3fd41be469a
           - name: pathInRepo
             value: stepactions/fips-operator-check-step-action/0.1/fips-operator-check-step-action.yaml
       - name: evaluate-result
