@@ -1,6 +1,7 @@
 branches:
 - rhoai-3.6
 - rhoai-3.7-ea.1
+- rhoai-3.7
 preserve_prs:
   ai-gateway-payload-processing:
     odh-ai-gateway-payload-processing-e2e-pull-request.yaml:
