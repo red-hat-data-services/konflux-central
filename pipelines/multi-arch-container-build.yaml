@@ -821,7 +821,7 @@ spec:
     - input: $(params.disable-slack-notifications)
       operator: notin
       values:
-      - "true"
+      - "false"
   workspaces:
   - name: git-auth
     optional: true
