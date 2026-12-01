@@ -200,7 +200,7 @@ spec:
       - name: name
         value: init
       - name: bundle
-        value: quay.io/konflux-ci/tekton-catalog/task-init:0.4.3@sha256:aa7ede4ed5470bc128f62701f3d7ba1fce87ba996eed9f59dd65eb62b8de437e
+        value: quay.io/konflux-ci/tekton-catalog/task-init:0.4.3@sha256:63a1e7c6828eea5c691fc3dc198a046aa576cc47ab2486d012cf52e8f1e345b3
       - name: kind
         value: task
       resolver: bundles
@@ -227,7 +227,7 @@ spec:
       - name: name
         value: git-clone-oci-ta
       - name: bundle
-        value: quay.io/konflux-ci/tekton-catalog/task-git-clone-oci-ta:0.2.6@sha256:26fc26a0bde8081ed4244024f56d4fe79dedca6a9ab37fbb09c24e34c02456fc
+        value: quay.io/konflux-ci/tekton-catalog/task-git-clone-oci-ta:0.2.6@sha256:979cd15f84793cc5175f3b56f56caceb1ecd2bc600edf99a182d524c60ff38ec
       - name: kind
         value: task
       resolver: bundles
@@ -409,7 +409,7 @@ spec:
       - name: name
         value: fbc-fips-prepare-oci-ta
       - name: bundle
-        value: quay.io/konflux-ci/tekton-catalog/task-fbc-fips-prepare-oci-ta:0.1@sha256:890202cce469b1cb115c8e9143aa43acc61ec4d1211721fc427ea6e622b7c5de
+        value: quay.io/konflux-ci/tekton-catalog/task-fbc-fips-prepare-oci-ta:0.1@sha256:eda93b4d7e9f40cd83ddaaaca596b41e6fd91779c3f1c74d6682d9b74ed1a6dc
       - name: kind
         value: task
     when:
@@ -442,7 +442,7 @@ spec:
       - name: name
         value: fbc-fips-check-matrix-based-oci-ta
       - name: bundle
-        value: quay.io/konflux-ci/tekton-catalog/task-fbc-fips-check-matrix-based-oci-ta:0.1@sha256:db12a6dda0eb8f86299e478fa6b9702e93b12118a05cc64036e7c8b1158acce4
+        value: quay.io/konflux-ci/tekton-catalog/task-fbc-fips-check-matrix-based-oci-ta:0.1@sha256:737e39a206d4fb17bb8b59d6fc3a369dc154ac911cffc4fffd2f70cefc4ae53c
       - name: kind
         value: task
   - name: sast-shell-check
@@ -539,7 +539,7 @@ spec:
       - name: name
         value: validate-fbc
       - name: bundle
-        value: quay.io/konflux-ci/tekton-catalog/task-validate-fbc:0.3@sha256:16338801f37d99217798c05af125db06b9475a300044cea2f285655b526c7acc
+        value: quay.io/konflux-ci/tekton-catalog/task-validate-fbc:0.3@sha256:b050cb07c50075e69f8775fc9fdb4b117549bc5db5a1226b202b2dd2fef6e48b
       - name: kind
         value: task
       resolver: bundles
