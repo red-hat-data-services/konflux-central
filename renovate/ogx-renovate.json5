@@ -4,6 +4,59 @@
     "github>opendatahub-io/renovate-config//base-images",
     "github>konflux-ci/mintmaker-presets:refresh-rpm-lockfiles"
   ],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/^konflux\\/cpu-ubi9\\.conf$/"],
+      "matchStrings": [
+        "^BASE_IMAGE=(?<depName>quay\\.io/aipcc/base-images/[^:@\\s]+):(?<currentValue>[^@\\s]+)(?:@(?<currentDigest>sha256:[a-f0-9]+))?"
+      ],
+      "datasourceTemplate": "docker",
+      "versioningTemplate": "regex:^(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)-(?<build>\\d+)$"
+    }
+  ],
+  "packageRules": [
+    {
+      "matchManagers": ["custom.regex"],
+      "matchFileNames": ["konflux/cpu-ubi9.conf"],
+      "matchPackageNames": ["quay.io/aipcc/base-images/**"],
+      "enabled": false
+    },
+    {
+      "matchManagers": ["custom.regex"],
+      "matchFileNames": ["konflux/cpu-ubi9.conf"],
+      "matchPackageNames": ["quay.io/aipcc/base-images/**"],
+      "matchBaseBranches": ["rhoai-3.3"],
+      "enabled": true,
+      "allowedVersions": "/^3\\.3\\.\\d+-\\d+$/"
+    },
+    {
+      "matchManagers": ["custom.regex"],
+      "matchFileNames": ["konflux/cpu-ubi9.conf"],
+      "matchPackageNames": ["quay.io/aipcc/base-images/**"],
+      "matchBaseBranches": ["rhoai-3.4"],
+      "enabled": true,
+      "allowedVersions": "/^3\\.4\\.\\d+-\\d+$/"
+    },
+    {
+      "matchManagers": ["custom.regex"],
+      "matchFileNames": ["konflux/cpu-ubi9.conf"],
+      "matchPackageNames": ["quay.io/aipcc/base-images/**"],
+      "matchBaseBranches": ["rhoai-3.5"],
+      "enabled": true,
+      "allowedVersions": "/^3\\.5\\.\\d+-\\d+$/"
+    },
+    {
+      "matchManagers": ["custom.regex"],
+      "matchFileNames": ["konflux/cpu-ubi9.conf"],
+      "matchPackageNames": ["quay.io/aipcc/base-images/**"],
+      "matchBaseBranches": ["rhoai-3.6"],
+      "enabled": true,
+      "versioning": "regex:^(?<major>\\d+)\\.(?<minor>\\d+)(?:\\.(?<patch>\\d+))?$",
+      "allowedVersions": "/^3\\.6(?:\\.\\d+)?$/",
+      "pinDigests": true
+    }
+  ],
   // Only target main branch + branches that are past code freeze.
   // If this targets a branch that is before code freeze, it will cause conflicts on main/release sync.
   "baseBranches": ["main", "rhoai-2.25", "rhoai-3.3", "rhoai-3.4", "rhoai-3.5", "rhoai-3.6"]
