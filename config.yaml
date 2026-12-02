@@ -65,7 +65,6 @@
   - name: "red-hat-data-services/batch-gateway"
   - name: "red-hat-data-services/llm-d-async"
   - name: "red-hat-data-services/llm-d-batch-gateway-operator"
-  - name: "red-hat-data-services/llm-d-kv-cache"
   - name: "red-hat-data-services/llm-d-latency-predictor"
   - name: "red-hat-data-services/llm-d-router"
   - name: "red-hat-data-services/rhaii-cluster-validation"
