@@ -46,7 +46,18 @@ spec:
   - name: hermetic
     value: true
   - name: prefetch-input
-    value: [{"type": "pip", "path": "pipelines/training/autorag", "requirements_files": ["documents_rag_optimization_pipeline/requirements.txt"], "binary": {"arch": ":all:"}}]
+    value: |
+      [
+        {
+          "type": "pip",
+          "path": "pipelines/training/autorag",
+          "requirements_files": [
+            "documents_rag_optimization_pipeline/requirements.txt",
+            "documents_rag_optimization_pipeline/requirements-gpu.txt"
+          ],
+          "binary": {"arch": ":all:"}
+        }
+      ]
   - name: prefetch-log-level
     value: "debug"
   - name: build-image-index
