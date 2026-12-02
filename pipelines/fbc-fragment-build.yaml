@@ -122,6 +122,10 @@ spec:
     description: FBC build type.
     enum: ["ci", "nightly", "stage"]
     default: "ci"
+  - name: conforma_skip_quay_version_label_check
+    description: Skip the Quay version label check when triggering conforma (nightly streams whose operands may lag)
+    type: string
+    default: "false"
   - default: ''
     description: RHOAI version of the form X.Y.Z (e.g., 3.2.1)
     name: rhoai-version
@@ -815,7 +819,7 @@ spec:
           -H "Accept: application/vnd.github.v3+json" \
           -H "Authorization: Bearer $GITHUB_TOKEN" \
           -H "Content-Type: application/json" \
-          -d '{ "ref": "main", "inputs": { "version": "'"$TARGET_BRANCH"'" , "type": "nightly" } }'
+          -d '{ "ref": "main", "inputs": { "version": "'"$TARGET_BRANCH"'" , "type": "nightly", "skip_quay_version_label_check": "'"$(params.conforma_skip_quay_version_label_check)"'" } }'
   - name: trigger-smoke
     when:
     - input: $(params.build-type)
