@@ -184,7 +184,7 @@ spec:
       - name: url
         value: https://github.com/red-hat-data-services/rhoai-konflux-tasks.git
       - name: revision
-        value: 5315f9c4ed368965e8d51fa1fa03091078468650
+        value: 187eab520dfcbc8f6ae1582a3d6384220c3dfbbd
       - name: pathInRepo
         value: konflux-tekton-tasks/rhoai-init/0.4/rhoai-init.yaml
   - name: init
@@ -785,7 +785,7 @@ spec:
           - name: url
             value: https://github.com/konflux-ci/konflux-operator-tasks.git
           - name: revision
-            value: 12f3ec02c4e18f48cc770fdb22e70b8626d9f05c
+            value: 2306da1efaf79b616402530b5a9d3d696a03038f
           - name: pathInRepo
             value: stepactions/fips-operator-check-step-action/0.1/fips-operator-check-step-action.yaml
       - name: evaluate-result
@@ -842,7 +842,7 @@ spec:
       - name: url
         value: https://github.com/konflux-ci/tekton-integration-catalog.git
       - name: revision
-        value: abf61589323e2509227e023204646c4e93878ebb
+        value: 65ee2e58263e2be591338e9522e3d029164344f2
       - name: pathInRepo
         value: tasks/slack-webhook-notification/0.1/slack-webhook-notification.yaml
     when:
