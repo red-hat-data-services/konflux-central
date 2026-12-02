@@ -151,7 +151,7 @@ spec:
     description: When "true", omit the build history (history timestamps, layer metadata, etc.) from the resulting image.
   - name: roxctl-required
     type: string
-    default: "false"
+    default: "true"
     description: Enable roxctl scan task
   results:
   - description: ""
