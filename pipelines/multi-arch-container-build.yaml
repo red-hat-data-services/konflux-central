@@ -149,6 +149,10 @@ spec:
     type: string
     default: 'false'
     description: When "true", omit the build history (history timestamps, layer metadata, etc.) from the resulting image.
+  - name: roxctl-required
+    type: string
+    default: 'true'
+    description: Set to "true" to run the roxctl image scan.
   results:
   - description: ""
     name: IMAGE_URL
@@ -428,6 +432,11 @@ spec:
         value: task
       resolver: bundles
   - name: roxctl-scan
+    when:
+    - input: $(params.roxctl-required)
+      operator: in
+      values:
+      - 'true'
     timeout: 30m
     retries: 1
     params:
