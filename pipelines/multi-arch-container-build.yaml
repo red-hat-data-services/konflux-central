@@ -149,6 +149,10 @@ spec:
     type: string
     default: 'false'
     description: When "true", omit the build history (history timestamps, layer metadata, etc.) from the resulting image.
+  - name: roxctl-required
+    type: string
+    default: 'true'
+    description: Set to "true" to run the roxctl image scan.
   results:
   - description: ""
     name: IMAGE_URL
@@ -425,6 +429,30 @@ spec:
         value: clair-scan
       - name: bundle
         value: quay.io/konflux-ci/tekton-catalog/task-clair-scan:0.3.2@sha256:659f3dd973cd84451cff906f37fcc51855973c11e252db6d24c274d839ce882f
+      - name: kind
+        value: task
+      resolver: bundles
+  - name: roxctl-scan
+    when:
+    - input: $(params.roxctl-required)
+      operator: in
+      values:
+      - 'true'
+    timeout: 30m
+    retries: 1
+    params:
+    - name: image-digest
+      value: $(tasks.build-image-index.results.IMAGE_DIGEST)
+    - name: image-url
+      value: $(tasks.build-image-index.results.IMAGE_URL)
+    runAfter:
+    - build-image-index
+    taskRef:
+      params:
+      - name: name
+        value: roxctl-scan
+      - name: bundle
+        value: quay.io/konflux-ci/tekton-catalog/task-roxctl-scan:0.1.1@sha256:165cd41f65393a7892040fa2a6d750891b07dc96a4e63bddeec1d44828698c64
       - name: kind
         value: task
       resolver: bundles
@@ -773,6 +801,7 @@ spec:
     - sast-unicode-check
     - deprecated-base-image-check
     - clair-scan
+    - roxctl-scan
     - ecosystem-cert-preflight-checks
     - sast-snyk-check
     - clamav-scan
