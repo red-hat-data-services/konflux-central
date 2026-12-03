@@ -8,16 +8,9 @@ metadata:
     build.appstudio.redhat.com/pull_request_number: "{{pull_request_number}}"
     pipelinesascode.tekton.dev/max-keep-runs: "3"
     pipelinesascode.tekton.dev/on-comment: "^/build-konflux-autorag"
-    pipelinesascode.tekton.dev/on-cel-expression: |
-      event == "pull_request"
-      && target_branch == "rhoai-3.4"
-      && ( (files.all.exists(p, !p.matches('^\\.tekton/'))
-        && !files.all.exists(
-          p,
-          p.matches('(^|/)pipeline\\.yaml$')
-          || (p.matches('^Dockerfile\\.konflux\\.')
-          && !p.matches('^Dockerfile\\.konflux\\.autorag$'))))
-        || "Dockerfile.konflux.autorag".pathChanged() )
+    # EOL: RHOAI 3.4 - builds disabled 2026-12-01. Restore the original
+    # on-cel-expression below to re-enable.
+    pipelinesascode.tekton.dev/on-cel-expression: "false"
   labels:
     appstudio.openshift.io/application: automation
     appstudio.openshift.io/component: pull-request-pipelines-odh-autorag
