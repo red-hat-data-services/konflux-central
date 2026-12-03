@@ -253,19 +253,11 @@ spec:
             value: $(tasks.provision-cluster.results.secretRef)
           - name: resolvedImages
             value: $(tasks.resolve-built-images.results.images)
-          - name: gitRevision
-            value: $(tasks.audit-snapshot.results.git-revision)
-          - name: repoUrl
-            value: $(tasks.audit-snapshot.results.source-url)
         taskSpec:
           params:
             - name: clusterCredentialsSecretRef
               type: string
             - name: resolvedImages
-              type: string
-            - name: gitRevision
-              type: string
-            - name: repoUrl
               type: string
           volumes:
             - name: credentials
@@ -367,10 +359,6 @@ spec:
               env:
                 - name: KUBECONFIG
                   value: /credentials/kubeconfig
-                - name: GIT_COMMIT
-                  value: $(params.gitRevision)
-                - name: SOURCE_URL
-                  value: $(params.repoUrl)
                 - name: TEST_IMAGES
                   value: $(params.resolvedImages)
                 - name: ARTIFACT_DIR
@@ -389,31 +377,21 @@ spec:
                 oc whoami
                 oc get pods -A
 
-                echo "GIT_COMMIT: ${GIT_COMMIT}"
-                echo "SOURCE_URL: ${SOURCE_URL}"
                 echo "TEST_IMAGES (PR-built universal runtime images): ${TEST_IMAGES}"
 
-                # The trainer repository provides the deployment manifests and
-                # the test orchestration (Makefile.rhai). Images absent from
-                # TEST_IMAGES (trainer-operator, Trainer controller) keep the
-                # defaults the deployment manifests carry.
+                # The trainer repository provides the deployment manifests,
+                # the test suites and the test orchestration (Makefile.rhai).
+                # Images absent from TEST_IMAGES (trainer-operator, Trainer
+                # controller) keep the defaults the deployment manifests carry.
                 git clone --branch "$(params.branch)" \
                   "https://github.com/red-hat-data-services/trainer.git" src_code
                 cd src_code
-
-                # The distributed-workloads repository under test provides the
-                # test suites; check it out at the PR revision so the pipeline
-                # revision is tested instead of the default branch Makefile.rhai
-                # would clone.
-                git clone "${SOURCE_URL}" .test-data/distributed-workloads
-                git -C .test-data/distributed-workloads checkout "${GIT_COMMIT}"
 
                 echo "Running Trainer integration tests..."
                 TESTS_PASSED=true
                 make -f Makefile.rhai test-integration-rhai \
                   ARTIFACT_DIR="${ARTIFACT_DIR}" \
                   JUNIT_REPORT="${ARTIFACT_DIR}/junit.xml" \
-                  DW_SOURCE_DIR="$(pwd)/.test-data/distributed-workloads" \
                   TEST_IMAGES="${TEST_IMAGES}" \
                   TEST_IMAGE_ENVS_FILE="$(pwd)/odh_utils/tests/test-images.downstream.env" \
                   APPLICATIONS_NAMESPACE="redhat-ods-applications" \
