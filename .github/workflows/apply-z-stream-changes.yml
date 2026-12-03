@@ -55,6 +55,7 @@ jobs:
           owner: ${{ github.repository_owner }}
           repositories: ${{ github.event.repository.name }}
           permission-contents: write
+          permission-pull-requests: write
 
       - name: Checkout target branch
         uses: actions/checkout@v4
@@ -80,6 +81,8 @@ jobs:
         run: rm -rf tmp
 
       - name: Commit Changes
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -92,14 +95,27 @@ jobs:
 
           # Check if there are any changes to commit
           if git diff --staged --quiet; then
-            echo "No changes to commit."
-          else
-            JOB_URL="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
-            git commit -m "[skip-sync] Version bump to ${{ env.rhoai_version }} on ${{ env.target_branch }}" -m "Triggered by: ${JOB_URL}"
+            echo "No changes to commit, please check the input parameters - the versions might have already been updated."
+            exit 1
           fi
 
-          if [[ "${{ github.event.inputs.dry_run }}" == 'false' ]]; then
-            git push origin ${{ github.event.inputs.target_branch }}
-          else
+          if [[ "${{ github.event.inputs.dry_run }}" != 'false' ]]; then
             echo "'dry_run' is enabled. No changes will be pushed."
+            exit 0
           fi
+
+          JOB_URL="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+          BRANCH_NAME="zstream-version-bump-${{ env.target_branch }}-${{ env.rhoai_version }}-${GITHUB_RUN_ID}"
+          git checkout -b "${BRANCH_NAME}"
+          git commit -m "[skip-sync] Version bump to ${{ env.rhoai_version }} on ${{ env.target_branch }}" -m "Triggered by: ${JOB_URL}"
+
+          git push origin "${BRANCH_NAME}"
+          pr_url=$(gh pr create \
+            --repo "$GITHUB_REPOSITORY" \
+            --fill \
+            --base ${{ env.target_branch }} \
+            --head "${BRANCH_NAME}" \
+            --reviewer "${GITHUB_ACTOR}")
+
+          printf 'Created [Pull request](%s)\n' "$pr_url" >> "$GITHUB_STEP_SUMMARY"
+
