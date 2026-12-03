@@ -17,6 +17,7 @@ on:
           - llm-d-renovate-distribution.json
           - custom-renovate-distribution.json
           - model-registry-renovate-distribution.json
+          - kserve-renovate-distribution.json
           - garak-renovate.json
 
 jobs:
