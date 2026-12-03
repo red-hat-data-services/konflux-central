@@ -43,7 +43,6 @@
   - name: "red-hat-data-services/feast-module-operator"
   - name: "red-hat-data-services/distributed-workloads"
   - name: "red-hat-data-services/odh-observability"
-  - name: "red-hat-data-services/rhoai-mcp"
   - name: "red-hat-data-services/data-connect-hub"
   - name: "red-hat-data-services/ai-gateway-controller"
   - name: "red-hat-data-services/praxis-extproc"
@@ -110,4 +109,5 @@
   - name: "red-hat-data-services/kserve"
   - name: "red-hat-data-services/lm-evaluation-harness"
   - name: "red-hat-data-services/openvino_model_server"
+  - name: "red-hat-data-services/rhoai-mcp"
   - name: "red-hat-data-services/pipelines-components"
