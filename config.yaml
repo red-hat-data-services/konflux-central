@@ -26,7 +26,6 @@
   - name: "red-hat-data-services/eval-hub"
   - name: "red-hat-data-services/workload-variant-autoscaler"
   - name: "red-hat-data-services/ai-gateway-payload-processing"
-  - name: "red-hat-data-services/pipelines-components"
   - name: "red-hat-data-services/kube-rbac-proxy"
   - name: "red-hat-data-services/ilab-on-ocp"
     targetFilePath: "renovate.json"
@@ -111,3 +110,4 @@
   - name: "red-hat-data-services/lm-evaluation-harness"
   - name: "red-hat-data-services/openvino_model_server"
   - name: "red-hat-data-services/rhoai-mcp"
+  - name: "red-hat-data-services/pipelines-components"
