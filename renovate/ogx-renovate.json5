@@ -34,14 +34,6 @@
       "matchManagers": ["custom.regex"],
       "matchFileNames": ["konflux/cpu-ubi9.conf"],
       "matchPackageNames": ["quay.io/aipcc/base-images/**"],
-      "matchBaseBranches": ["rhoai-3.4"],
-      "enabled": true,
-      "allowedVersions": "/^3\\.4\\.\\d+-\\d+$/"
-    },
-    {
-      "matchManagers": ["custom.regex"],
-      "matchFileNames": ["konflux/cpu-ubi9.conf"],
-      "matchPackageNames": ["quay.io/aipcc/base-images/**"],
       "matchBaseBranches": ["rhoai-3.5"],
       "enabled": true,
       "allowedVersions": "/^3\\.5\\.\\d+-\\d+$/"
@@ -59,5 +51,5 @@
   ],
   // Only target main branch + branches that are past code freeze.
   // If this targets a branch that is before code freeze, it will cause conflicts on main/release sync.
-  "baseBranches": ["main", "rhoai-2.25", "rhoai-3.3", "rhoai-3.4", "rhoai-3.5", "rhoai-3.6"]
+  "baseBranches": ["main", "rhoai-2.25", "rhoai-3.3", "rhoai-3.5", "rhoai-3.6"]
 }
