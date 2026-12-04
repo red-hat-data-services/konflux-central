@@ -743,7 +743,7 @@ spec:
           - name: url
             value: https://github.com/konflux-ci/konflux-operator-tasks.git
           - name: revision
-            value: a2d1567b47b07629a0da09b88760fbc6a4a24da8
+            value: ec6bcc9aca5404cff07ee4e70a2df867ebbc422e
           - name: pathInRepo
             value: stepactions/fips-operator-check-step-action/0.1/fips-operator-check-step-action.yaml
       - name: evaluate-result
