@@ -1,0 +1,19 @@
+# Release-branch stub calling the canonical workflow on main — see
+# docs/fips-check-blocking.md. Without this file the org ruleset
+# "Require workflows to pass" waits forever: it requires a passing run
+# but never triggers one.
+name: Validate FIPS Check Blocking
+
+on:
+  pull_request:
+    branches:
+      - 'rhoai-*'
+  workflow_dispatch:
+
+jobs:
+  validate:
+    uses: red-hat-data-services/konflux-central/.github/workflows/validate-fips-check-blocking.yml@main
+    with:
+      target_branch: ${{ github.base_ref }}
+      base_sha: ${{ github.event.pull_request.base.sha }}
+      head_sha: ${{ github.event.pull_request.head.sha }}
