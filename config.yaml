@@ -24,7 +24,6 @@
   - name: "red-hat-data-services/models-as-a-service"
   - name: "red-hat-data-services/fms-guardrails-orchestrator"
   - name: "red-hat-data-services/eval-hub"
-  - name: "red-hat-data-services/workload-variant-autoscaler"
   - name: "red-hat-data-services/ai-gateway-payload-processing"
   - name: "red-hat-data-services/kube-rbac-proxy"
   - name: "red-hat-data-services/ilab-on-ocp"
@@ -63,8 +62,6 @@
   - name: "red-hat-data-services/batch-gateway"
   - name: "red-hat-data-services/llm-d-async"
   - name: "red-hat-data-services/llm-d-batch-gateway-operator"
-  - name: "red-hat-data-services/llm-d-kv-cache"
-  - name: "red-hat-data-services/llm-d-latency-predictor"
   - name: "red-hat-data-services/llm-d-router"
   - name: "red-hat-data-services/rhaii-cluster-validation"
 
