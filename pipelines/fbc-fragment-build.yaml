@@ -447,7 +447,7 @@ spec:
           - name: name
             value: fbc-fips-check-matrix-based-oci-ta
           - name: bundle
-            value: quay.io/konflux-ci/tekton-catalog/task-fbc-fips-check-matrix-based-oci-ta:0.1@sha256:737e39a206d4fb17bb8b59d6fc3a369dc154ac911cffc4fffd2f70cefc4ae53c
+            value: quay.io/konflux-ci/tekton-catalog/task-fbc-fips-check-matrix-based-oci-ta:0.1@sha256:5811e639b019b925c27002188d7e32ec93825da70224ec83c46c6a3f0c0800d8
           - name: kind
             value: task
     - name: sast-shell-check
