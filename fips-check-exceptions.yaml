@@ -154,7 +154,7 @@
     - file: pipelineruns/openshell/.tekton/odh-openshell-gateway-v3-7-push.yaml
       references:
         - OCPEXCEPT-75
-    - file: pipelineruns/openshell/.tekton/odh-openshell-sandbox-v3-7--push.yaml
+    - file: pipelineruns/openshell/.tekton/odh-openshell-sandbox-v3-7-push.yaml
       references:
         - OCPEXCEPT-75
     - file: pipelineruns/openshell/.tekton/odh-openshell-supervisor-v3-7-push.yaml
