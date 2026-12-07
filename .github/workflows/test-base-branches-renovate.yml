@@ -1,0 +1,57 @@
+name: Test Renovate baseBranches SoT
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - renovate/base-branches.json5
+      - renovate/default-renovate.json5
+      - renovate/custom-renovate.json5
+      - renovate/ogx-renovate.json5
+      - renovate/pipelines-renovate.json5
+      - script/apply-base-branches.py
+      - script/test_apply_base_branches.py
+      - .github/workflows/test-base-branches-renovate.yml
+  push:
+    branches: [main]
+    paths:
+      - renovate/base-branches.json5
+      - renovate/default-renovate.json5
+      - renovate/custom-renovate.json5
+      - renovate/ogx-renovate.json5
+      - renovate/pipelines-renovate.json5
+      - script/apply-base-branches.py
+      - script/test_apply_base_branches.py
+      - .github/workflows/test-base-branches-renovate.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  base-branches:
+    name: baseBranches SoT consistency
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: python -m pip install json5 pytest
+
+      - name: Verify presets match renovate/base-branches.json5
+        run: |
+          python3 script/apply-base-branches.py --check
+          python3 -m pytest script/test_apply_base_branches.py -q
