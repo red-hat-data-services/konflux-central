@@ -52,6 +52,21 @@
       references:
         - OCPEXCEPT-75
 
+- branch: rhoai-3.7
+  exceptions:
+    - file: pipelineruns/openshell/.tekton/odh-openshell-cli-v3-7-push.yaml
+      references:
+        - OCPEXCEPT-75
+    - file: pipelineruns/openshell/.tekton/odh-openshell-gateway-v3-7-push.yaml
+      references:
+        - OCPEXCEPT-75
+    - file: pipelineruns/openshell/.tekton/odh-openshell-sandbox-v3-7-push.yaml
+      references:
+        - OCPEXCEPT-75
+    - file: pipelineruns/openshell/.tekton/odh-openshell-supervisor-v3-7-push.yaml
+      references:
+        - OCPEXCEPT-75
+
 - branch: rhoai-3.6
   exceptions:
     - file: pipelineruns/openshell/.tekton/odh-openshell-cli-v3-6-push.yaml
