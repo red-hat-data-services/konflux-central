@@ -53,6 +53,22 @@
       "matchBaseBranches": ["/^rhoai-3\\.6-ea\\.2$/"],
       "allowedVersions": "/^3\\.6\\.\\d+-ea\\.2-/",
       "pinDigests": false
+    },
+    {
+      "description": "AIPCC base images on rhoai-3.7 GA: constrain to 3.7.x",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["quay.io/aipcc/base-images/**"],
+      "matchBaseBranches": ["/^rhoai-3\\.7$/"],
+      "allowedVersions": "/^3\\.7\\./",
+      "pinDigests": false
+    },
+    {
+      "description": "AIPCC base images on rhoai-3.7-ea.1: constrain to 3.7.x ea.1 tags",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["quay.io/aipcc/base-images/**"],
+      "matchBaseBranches": ["/^rhoai-3\\.7-ea\\.1$/"],
+      "allowedVersions": "/^3\\.7\\.\\d+-ea\\.1-/",
+      "pinDigests": false
     }
   ]
 }
