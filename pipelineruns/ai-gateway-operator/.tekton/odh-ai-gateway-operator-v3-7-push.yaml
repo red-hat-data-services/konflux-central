@@ -31,7 +31,7 @@ spec:
     value:
     - '{{target_branch}}-{{revision}}'
   - name: output-image
-    value: quay.io/rhoai/odh-ai-gateway-operator-rhel9:{{target_branch}}
+    value: quay.io/rhoai/odh-ai-gateway-operator-rhel10:{{target_branch}}
   - name: rhoai-version
     value: "3.7.0"
   - name: dockerfile
