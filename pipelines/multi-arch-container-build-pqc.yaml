@@ -177,7 +177,7 @@ spec:
       - name: url
         value: https://github.com/red-hat-data-services/rhoai-konflux-tasks.git
       - name: revision
-        value: 68a2804151617d08a3dbbb3ae56ca660a57c3494
+        value: 8aa9b31567a19df4b7f924c4fead56833a0e56a1
       - name: pathInRepo
         value: konflux-tekton-tasks/rhoai-init/0.1/rhoai-init.yaml
   - name: init
@@ -743,7 +743,7 @@ spec:
           - name: url
             value: https://github.com/konflux-ci/konflux-operator-tasks.git
           - name: revision
-            value: d78b4accf796bdcbd3f046eca15f6a78b20fab2a
+            value: 707655790be0a8e7b2c90355719e2a2291e76cb6
           - name: pathInRepo
             value: stepactions/fips-operator-check-step-action/0.1/fips-operator-check-step-action.yaml
       - name: evaluate-result
