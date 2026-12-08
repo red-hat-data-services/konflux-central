@@ -2,7 +2,7 @@ name: Check checked-in release PR pipelines
 
 on:
   pull_request:
-    branches: [main, rhoai-3.7, rhoai-3.7-ea.1]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -10,61 +10,15 @@ permissions:
 
 jobs:
   check:
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
+    if: github.event_name == 'pull_request' || github.ref_name == 'main'
     strategy:
       fail-fast: false
       matrix:
-        # Policy PRs on main are checked against both rollout releases.
-        branch: ${{ (github.base_ref == 'main' || github.event_name == 'workflow_dispatch' && github.ref_name == 'main') && fromJSON('["rhoai-3.7", "rhoai-3.7-ea.1"]') || fromJSON(format('["{0}"]', github.base_ref || github.ref_name)) }}
-    steps:
-      - name: Checkout policy from main (proposed policy for main PRs)
-        uses: actions/checkout@v4
-        with:
-          ref: ${{ github.base_ref == 'main' && github.event.pull_request.head.sha || 'main' }}
-          path: policy
-          persist-credentials: false
-      - name: Checkout release files (proposed files for release PRs)
-        uses: actions/checkout@v4
-        with:
-          ref: ${{ github.base_ref != 'main' && github.event.pull_request.head.sha || matrix.branch }}
-          path: target
-          persist-credentials: false
-      - name: Checkout shared generator
-        uses: actions/checkout@v4
-        with:
-          repository: red-hat-data-services/devops-shared-resources
-          ref: validate-tekton-dev
-          path: tooling
-          persist-credentials: false
-      - uses: astral-sh/setup-uv@v4
-      - name: Test standalone orchestration and guards
-        run: >-
-          uv run --with pytest --with pyyaml --with ruamel.yaml pytest -q
-          policy/script/test_regenerate_release_prs.py
-          policy/script/test_check_release_sync.py
-          policy/script/test_prepare_release_sync.py
-      - name: Check generation and safety
-        env:
-          RELEASE: ${{ matrix.branch }}
-          BASE_BRANCH: ${{ github.base_ref || github.ref_name }}
-        run: |
-          set -o pipefail
-          if [[ "$BASE_BRANCH" == main && ! -f target/.github/workflows/check-release-pr-pipelines.yml ]]; then
-            echo "Release has not adopted checked-in PRs yet; skipping consistency check."
-            exit 0
-          fi
-          uv run policy/script/regenerate_release_prs.py \
-            --path target --tooling tooling --branch "$RELEASE" \
-            --report-dir "$RUNNER_TEMP/release-pr-reports" \
-            2>&1 | tee "$RUNNER_TEMP/release-pr-check.log"
-      - name: Upload regeneration diff and diagnostics
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: release-pr-check-${{ matrix.branch }}
-          path: |
-            ${{ runner.temp }}/release-pr-check.log
-            ${{ runner.temp }}/release-pr-reports/*/*/report/*.json
-            ${{ runner.temp }}/release-pr-reports/*/*/report/*.log
-          if-no-files-found: ignore
+        branch: [rhoai-3.7, rhoai-3.7-ea.1]
+    # A local call tests proposed reusable-workflow changes in main PRs.
+    uses: ./.github/workflows/reusable-check-release-pr-pipelines.yml
+    with:
+      release: ${{ matrix.branch }}
+      revision: ${{ matrix.branch }}
+      policy_revision: ${{ github.event.pull_request.head.sha || github.sha }}
+      skip_unmigrated: true

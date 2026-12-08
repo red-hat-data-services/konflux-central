@@ -35,8 +35,18 @@ keys, invalid/duplicate rendered names, and incomplete coverage fail closed.
 Removing a push parent requires explicitly reviewing its orphaned PR child.
 
 The `Check checked-in release PR pipelines` workflow checks release PR candidates
-against main's policy. Policy PRs on main check both release snapshots against
-the proposed policy. Configure this check as required for the rollout releases.
+against main's policy. Its implementation lives only on main in
+`.github/workflows/reusable-check-release-pr-pipelines.yml`. Release branches
+contain thin `check-release-pr-pipelines.yml` stubs that call it at `@main`,
+passing the release branch and PR head SHA (or dispatch SHA) explicitly. Policy
+and orchestration default to main; release stubs do not opt into skipping an
+unmigrated release. No secrets are inherited.
+
+Main's small entry point calls the reusable workflow locally, so policy PRs on
+main test both release snapshots against the proposed implementation and policy.
+Only these main callers opt into skipping releases not yet migrated. Configure
+the resulting check as required for the rollout releases after migration; verify
+its final check-run name because the reusable job adds a level to the job name.
 The workflow is read-only and uploads its diff/log; it does not patch contributor
 branches. A policy change on main can require regeneration PRs in both releases;
 preview those changes before merging the policy. The policy is deliberately not

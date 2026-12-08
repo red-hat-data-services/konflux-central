@@ -1,0 +1,82 @@
+name: Reusable checked-in release PR pipeline check
+
+on:
+  workflow_call:
+    inputs:
+      release:
+        description: Release branch whose push and PR files are being checked
+        required: true
+        type: string
+      revision:
+        description: Candidate commit or release ref to validate
+        required: true
+        type: string
+      policy_revision:
+        description: Policy and orchestration revision (main for release callers)
+        required: false
+        default: main
+        type: string
+      skip_unmigrated:
+        description: Allow main policy checks to skip releases not yet migrated
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout policy and orchestration
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.policy_revision }}
+          path: policy
+          persist-credentials: false
+      - name: Checkout candidate release files
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.revision }}
+          path: target
+          persist-credentials: false
+      - name: Checkout shared generator
+        uses: actions/checkout@v4
+        with:
+          repository: red-hat-data-services/devops-shared-resources
+          ref: validate-tekton-dev
+          path: tooling
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v4
+      - name: Test standalone orchestration and guards
+        run: >-
+          uv run --with pytest --with pyyaml --with ruamel.yaml pytest -q
+          policy/script/test_regenerate_release_prs.py
+          policy/script/test_check_release_sync.py
+          policy/script/test_prepare_release_sync.py
+      - name: Check generation and safety
+        env:
+          RELEASE: ${{ inputs.release }}
+          SKIP_UNMIGRATED: ${{ inputs.skip_unmigrated }}
+        run: |
+          set -o pipefail
+          if [[ "$SKIP_UNMIGRATED" == true && ! -f target/.github/workflows/check-release-pr-pipelines.yml ]]; then
+            echo "Release has not adopted checked-in PRs yet; skipping consistency check."
+            exit 0
+          fi
+          uv run policy/script/regenerate_release_prs.py \
+            --path target --tooling tooling --branch "$RELEASE" \
+            --report-dir "$RUNNER_TEMP/release-pr-reports" \
+            2>&1 | tee "$RUNNER_TEMP/release-pr-check.log"
+      - name: Upload regeneration diff and diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-pr-check-${{ inputs.release }}
+          path: |
+            ${{ runner.temp }}/release-pr-check.log
+            ${{ runner.temp }}/release-pr-reports/*/*/report/*.json
+            ${{ runner.temp }}/release-pr-reports/*/*/report/*.log
+          if-no-files-found: ignore
