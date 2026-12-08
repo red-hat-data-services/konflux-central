@@ -50,6 +50,14 @@ spec:
     - linux/x86_64
     - linux-d160-m2xlarge/arm64
     - linux/ppc64le
+  - name: prefetch-config-file-content
+    value: |
+      ---
+      http:
+        read_timeout: 10800
+      runtime:
+        subprocess_timeout: 10800
+        concurrency_limit: 1
   pipelineRef:
     params:
     - name: url
