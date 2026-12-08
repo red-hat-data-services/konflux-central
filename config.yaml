@@ -111,3 +111,10 @@
   - name: "red-hat-data-services/openvino_model_server"
   - name: "red-hat-data-services/rhoai-mcp"
   - name: "red-hat-data-services/pipelines-components"
+
+# Repos with no Renovate file. This preset keeps MintMaker's global managers on main
+# and blocks language updates on rhoai-* branches.
+- renovate-config: "renovate/release-branch-language-freeze-distribution.json"
+  sync-repositories:
+  - name: "red-hat-data-services/trustyai-service"
+  - name: "red-hat-data-services/vllm-cpu"

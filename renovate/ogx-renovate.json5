@@ -2,7 +2,9 @@
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": [
     "github>opendatahub-io/renovate-config//base-images",
-    "github>konflux-ci/mintmaker-presets:refresh-rpm-lockfiles"
+    "github>konflux-ci/mintmaker-presets:refresh-rpm-lockfiles",
+    // This preset does not set enabledManagers, so MintMaker's language managers stay on.
+    "github>red-hat-data-services/konflux-central//renovate/release-branch-language-freeze.json5"
   ],
   "customManagers": [
     {
