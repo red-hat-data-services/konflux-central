@@ -265,27 +265,16 @@ jobs:
         if: startsWith(github.ref_name, 'rhoai-')
         uses: astral-sh/setup-uv@v4
 
-      - name: Prepare release push and PR pipelines
+      - name: Check for unexpected component PR pipelines before sync
         if: startsWith(github.ref_name, 'rhoai-')
         env:
           RELEASE: ${{ github.ref_name }}
           COMPONENT_REPO: ${{ matrix.config.repo }}
         run: |
-          uv run policy/script/prepare_release_sync.py \
+          uv run policy/script/check_release_sync.py \
             --source source --target target --tooling tooling \
             --policy policy/tekton-templates/release-pr \
-            --branch "$RELEASE" --repository "${COMPONENT_REPO##*/}" \
-            --report "$RUNNER_TEMP/release-pr-report"
-
-      - name: Upload release generation report
-        if: always() && startsWith(github.ref_name, 'rhoai-')
-        uses: actions/upload-artifact@v4
-        with:
-          name: release-pr-report-${{ strategy.job-index }}
-          path: |
-            ${{ runner.temp }}/release-pr-report/*.json
-            ${{ runner.temp }}/release-pr-report/*.log
-          if-no-files-found: ignore
+            --branch "$RELEASE" --repository "${COMPONENT_REPO##*/}"
 
       - name: Print Debug Info
         run: |
@@ -304,9 +293,7 @@ jobs:
 
           envsubst < source/${{ env.PIPELINERUNS_DIR }}/README.md.in > source/${{ env.PIPELINERUNS_DIR }}/README.md 
           [ -d target/.tekton ] || mkdir -p target/.tekton
-          if [[ "$branch" == "main" ]]; then
-            cp -rf "source/${{ env.PIPELINERUNS_DIR }}/${repo_name}/.tekton/"* "target/.tekton"
-          fi
+          cp -rf "source/${{ env.PIPELINERUNS_DIR }}/${repo_name}/.tekton/"* "target/.tekton"
           cp "source/${{ env.PIPELINERUNS_DIR }}/README.md" "target/.tekton/README.md"
 
       - name: Commit Changes
