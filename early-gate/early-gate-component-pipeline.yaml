@@ -635,10 +635,21 @@ spec:
           BRANCH="$(params.branch-name)"
           TOKEN=$(cat "$(workspaces.github-credentials.path)/token")
 
-          # The ref response carries one sha, inside .object
-          SOURCE_SHA=$(curl -sS -H "Authorization: token ${TOKEN}" \
-            "https://api.github.com/repos/${REPO}/git/ref/heads/${SOURCE}" \
-            | grep -o '"sha"[[:space:]]*:[[:space:]]*"[^"]*"' | head -1 | cut -d'"' -f4 || true)
+          # The ref response carries one sha, inside .object.
+          # Retry up to 3 times with 5s delay for transient GitHub API errors.
+          SOURCE_SHA=""
+          for get_attempt in 1 2 3; do
+            SOURCE_SHA=$(curl -sS -H "Authorization: token ${TOKEN}" \
+              "https://api.github.com/repos/${REPO}/git/ref/heads/${SOURCE}" \
+              | grep -o '"sha"[[:space:]]*:[[:space:]]*"[^"]*"' | head -1 | cut -d'"' -f4 || true)
+            if [ -n "${SOURCE_SHA}" ]; then
+              break
+            fi
+            echo "Could not resolve SHA for ${SOURCE} (attempt ${get_attempt}/3)" >&2
+            if [ "${get_attempt}" -lt 3 ]; then
+              sleep 5
+            fi
+          done
 
           if [ -z "${SOURCE_SHA}" ]; then
             echo "Could not resolve head of ${SOURCE} in ${REPO}. Check the branch exists and the token has read access." >&2

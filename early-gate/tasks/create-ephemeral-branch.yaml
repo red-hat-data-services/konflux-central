@@ -29,6 +29,30 @@ spec:
       #!/bin/bash
       set -euo pipefail
 
+      # Retry wrapper for GitHub API calls that may return transient 5xx errors.
+      # Usage: github_api METHOD URL [DATA]
+      # Retries up to 3 times with 5-second delay on 5xx responses.
+      github_api() {
+        local method="$1" url="$2" data="${3:-}"
+        local attempt max_attempts=3 delay=5 http_code
+        local data_args=()
+        [ -n "$data" ] && data_args=(-d "$data")
+        for attempt in $(seq 1 $max_attempts); do
+          http_code=$(curl -sS -o /tmp/api_response -w "%{http_code}" \
+            -H "Authorization: token ${TOKEN}" \
+            -X "$method" "$url" "${data_args[@]}")
+          if [ "${http_code:0:1}" != "5" ]; then
+            echo "$http_code"
+            return 0
+          fi
+          echo "GitHub API returned HTTP ${http_code} (attempt ${attempt}/${max_attempts})" >&2
+          if [ "$attempt" -lt "$max_attempts" ]; then
+            sleep "$delay"
+          fi
+        done
+        echo "$http_code"
+      }
+
       REPO="$(params.repo)"
       SOURCE_SHA="$(params.source-sha)"
       BRANCH="$(params.branch-name)"
@@ -50,18 +74,14 @@ spec:
 
       echo "Forking ${BRANCH} from ${SOURCE_SHA} in ${REPO}"
 
-      HTTP_CODE=$(curl -sS -o /dev/null -w "%{http_code}" \
-        -H "Authorization: token ${TOKEN}" \
-        -X POST "https://api.github.com/repos/${REPO}/git/refs" \
-        -d "{\"ref\":\"refs/heads/${BRANCH}\",\"sha\":\"${SOURCE_SHA}\"}")
+      HTTP_CODE=$(github_api POST "https://api.github.com/repos/${REPO}/git/refs" \
+        "{\"ref\":\"refs/heads/${BRANCH}\",\"sha\":\"${SOURCE_SHA}\"}")
 
       # 422 is "ref already exists"; a re-run should be idempotent, so reset to the fork point
       if [ "${HTTP_CODE}" = "422" ]; then
         echo "Branch ${BRANCH} already exists - resetting it to ${SOURCE_SHA}"
-        PATCH_CODE=$(curl -sS -o /dev/null -w "%{http_code}" \
-          -H "Authorization: token ${TOKEN}" \
-          -X PATCH "https://api.github.com/repos/${REPO}/git/refs/heads/${BRANCH}" \
-          -d "{\"sha\":\"${SOURCE_SHA}\",\"force\":true}")
+        PATCH_CODE=$(github_api PATCH "https://api.github.com/repos/${REPO}/git/refs/heads/${BRANCH}" \
+          "{\"sha\":\"${SOURCE_SHA}\",\"force\":true}")
         if [ "${PATCH_CODE}" != "200" ]; then
           echo "Failed to reset ${BRANCH} (HTTP ${PATCH_CODE})" >&2
           exit 1
