@@ -266,8 +266,11 @@ spec:
       # the id is what every comment this pipeline writes is keyed on.
       CORRELATION_ID="eg-${LEADER_PR_NUMBER}-$(date +%s)"
 
+      LEADER_PR_URL="https://github.com/${LEADER_PR_REPO}/pull/${LEADER_PR_NUMBER}"
+
       echo "Triggering the early-gate smoke test"
       echo "  Leader PR:      ${LEADER_PR_REPO}#${LEADER_PR_NUMBER}"
+      echo "  Leader PR URL:  ${LEADER_PR_URL}"
       echo "  Repositories:   ${REPOS_LIST}"
       echo "  RHOAI version:  ${RHOAI_VERSION:-<unset>}"
       echo "  Operator image: ${OPERATOR_IMAGE_REF:-<unset>}"
@@ -306,6 +309,7 @@ spec:
         --arg operator_image "${OPERATOR_IMAGE_REF}" \
         --arg bundle_image "${BUNDLE_IMAGE_REF}" \
         --arg fbc_image "${FBC_IMAGE_REF}" \
+        --arg leader_pr "${LEADER_PR_URL}" \
         '{ref: $ref, inputs: {
             repositories: $repositories,
             rhoai_version: $rhoai_version,
@@ -313,7 +317,8 @@ spec:
             correlation_id: $correlation_id,
             operator_image: $operator_image,
             bundle_image: $bundle_image,
-            fbc_image: $fbc_image
+            fbc_image: $fbc_image,
+            leader_pr: $leader_pr
          }}' > /tmp/dispatch.json
 
       DISPATCH_CODE=$(curl -sS -o /tmp/dispatch_response.json -w '%{http_code}' \
