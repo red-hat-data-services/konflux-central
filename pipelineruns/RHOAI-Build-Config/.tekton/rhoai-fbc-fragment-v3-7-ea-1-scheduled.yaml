@@ -8,7 +8,8 @@ metadata:
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/max-keep-runs: "3"
     pipelinesascode.tekton.dev/on-cel-expression: |
-      event == "push"
+      konflux_cluster == "stone-prod-p02"
+      && event == "push"
       && target_branch == "rhoai-3.7-ea.1"
       && "schedule/catalog-tekton-trigger.txt".pathChanged()
   labels:
@@ -71,6 +72,16 @@ spec:
       value: pipelines/fbc-fragment-build.yaml
   taskRunTemplate:
     serviceAccountName: build-pipeline-rhoai-fbc-fragment-v3-7-ea-1
+  taskRunSpecs:
+  - pipelineTaskName: fbc-fips-prepare-oci-ta
+    stepSpecs:
+    - name: split-into-buckets
+      computeResources:
+        requests:
+          cpu: 350m
+          memory: 1Gi
+        limits:
+          memory: 1Gi
   workspaces:
   - name: git-auth
     secret:
