@@ -1,0 +1,1407 @@
+{
+  "release": "rhoai-3.7-ea.1",
+  "kc_base_sha": "cf1a447fa5ce97b563513f3d5cca08e3a0e5bfc4",
+  "normalization_base_sha": "a0fcda001b14b13df6d4fb6175255ed9b516cf24",
+  "mode": "verbatim component PR backflow; approved post-import normalizations recorded per file",
+  "complete": true,
+  "repositories": [
+    {
+      "repository": "MLServer",
+      "status": "imported",
+      "files": [
+        {
+          "path": "pipelineruns/MLServer/.tekton/odh-mlserver-cuda-pull-request.yaml",
+          "sha256": "cc712aef0906550b1e7d8cb2173b4c7bec77a4b1dc83e0d7b9d06fc21b22c645",
+          "replaces_existing_kc_file": false,
+          "differs_from_existing_kc_file": false
+        },
+        {
+          "path": "pipelineruns/MLServer/.tekton/odh-mlserver-pull-request.yaml",
+          "sha256": "bd3b8578e293e515a9b5427f11299cf86e0ab634eeee23a34ac28b41636675c5",
+          "replaces_existing_kc_file": false,
+          "differs_from_existing_kc_file": false
+        }
+      ],
+      "source_sha": "13a06b9e9be95b619260a6c87fe63dd6670293eb",
+      "preserved_component_files": []
+    },
+    {
+      "repository": "NeMo-Guardrails",
+      "status": "imported",
+      "files": [
+        {
+          "path": "pipelineruns/NeMo-Guardrails/.tekton/odh-trustyai-nemo-guardrails-server-pull-request.yaml",
+          "sha256": "16d9d4b287764911336e2384e2b3adc605213e4cc32617cb3e4c5fb691bac084",
+          "replaces_existing_kc_file": false,
+          "differs_from_existing_kc_file": false
+        }
+      ],
+      "source_sha": "a988bbd637f08697380474c333f1c31730bd2082",
+      "preserved_component_files": []
+    },
+    {
+      "repository": "RHOAI-Build-Config",
+      "status": "imported",
+      "files": [
+        {
+          "path": "pipelineruns/RHOAI-Build-Config/.tekton/odh-operator-bundle-pull-request.yaml",
+          "sha256": "7329b2823eab0bd7ea3da6be8815802606f5dad818852bfbf46e9c5ac27145ce",
+          "replaces_existing_kc_file": false,
+          "differs_from_existing_kc_file": false
+        },
+        {
+          "path": "pipelineruns/RHOAI-Build-Config/.tekton/rhai-on-openshift-chart-pull-request.yaml",
+          "sha256": "cb85bf883baaef552cb7903b5952e4e5da73171124ba7980200955ed91d3d4da",
+          "replaces_existing_kc_file": false,
+          "differs_from_existing_kc_file": false
+        },
+        {
+          "path": "pipelineruns/RHOAI-Build-Config/.tekton/rhai-on-xks-chart-pull-request.yaml",
+          "sha256": "287a201781e4c69335eb2f7e5a33a5271d21950d1a98b4757870056a6c568c38",
+          "replaces_existing_kc_file": false,
+          "differs_from_existing_kc_file": false
+        },
+        {
+          "path": "pipelineruns/RHOAI-Build-Config/.tekton/rhoai-fbc-fragment-pull-request.yaml",
+          "sha256": "10d38d340b29f7dada2a58ec5e0917ead7137a9dc622cc3464ee5902a16fee1e",
+          "replaces_existing_kc_file": false,
+          "differs_from_existing_kc_file": false
+        }
+      ],
+      "source_sha": "4500fd895cbd37f79fc45150499add2ffa15a4ae",
+      "preserved_component_files": []
+    },
+    {
+      "repository": "ai-gateway-controller",
+      "status": "imported",
+      "files": [
+        {
+          "path": "pipelineruns/ai-gateway-controller/.tekton/odh-ai-gateway-controller-pull-request.yaml",
+          "sha256": "253573707f3cd086044368cf00d46c13e05a422202169dbbf53043fec2e1707f",
+          "replaces_existing_kc_file": false,
+          "differs_from_existing_kc_file": false
+        }
+      ],
+      "source_sha": "838563a8d84ef230b562ae29978c072f6f9813b4",
+      "preserved_component_files": []
+    },
+    {
+      "repository": "ai-gateway-operator",
+      "status": "imported",
+      "files": [
+        {
+          "path": "pipelineruns/ai-gateway-operator/.tekton/odh-ai-gateway-operator-pull-request.yaml",
+          "sha256": "a80b2871963789ff0bdf48698f496cb69cac3b16b74b2250b3a1cd0b4babd8e7",
+          "replaces_existing_kc_file": false,
+          "differs_from_existing_kc_file": false
+        }
+      ],
+      "source_sha": "a41f588bd4d3f5d46216dca889bbbf2edf75b29a",
+      "preserved_component_files": []
+    },
+    {
+      "repository": "ai-gateway-payload-processing",
+      "status": "imported",
+      "files": [
+        {
+          "path": "pipelineruns/ai-gateway-payload-processing/.tekton/odh-ai-gateway-payload-processing-pull-request.yaml",
+          "sha256": "9d2d25e12fb20daf2d33c74232b25809f5777f2fa43dc34c516343e7f9a91591",
+          "replaces_existing_kc_file": false,
+          "differs_from_existing_kc_file": false
+        }
+      ],
+      "source_sha": "2b85915a11cd356992189f236578ea7056b011fc",
+      "preserved_component_files": [
+        "odh-ai-gateway-payload-processing-e2e-pull-request.yaml"
+      ]
+    },
+    {
+      "repository": "argo-workflows",
+      "status": "imported",
+      "files": [
+        {
+          "path": "pipelineruns/argo-workflows/.tekton/odh-data-science-pipelines-argo-argoexec-pull-request.yaml",
+          "sha256": "23eb41c65d11fb74f1a67af597c2470eb90b2b8fd86339428e89f6119c85e168",
+          "replaces_existing_kc_file": false,
+          "differs_from_existing_kc_file": false
+        },
+        {
+          "path": "pipelineruns/argo-workflows/.tekton/odh-data-science-pipelines-argo-workflowcontroller-pull-request.yaml",
+          "sha256": "71b06ab3a8c25e5f06f45bc11857cc82790ab5d080e4eda430c1f43baa7dc942",
+          "replaces_existing_kc_file": false,
+          "differs_from_existing_kc_file": false
+        }
+      ],
+      "source_sha": "0376f26cc56577a2d90778cd44424a2517b89044",
+      "preserved_component_files": []
+    },
+    {
+      "repository": "batch-gateway",
+      "status": "imported",
+      "files": [
+        {
+          "path": "pipelineruns/batch-gateway/.tekton/odh-llm-d-batch-gateway-apiserver-pull-request.yaml",
+          "sha256": "acf990e094502550dd11c74fb75d689ba3530275f56fac7774c4496d45e79c1d",
+          "replaces_existing_kc_file": false,
+          "differs_from_existing_kc_file": false
+        },
+        {
+          "path": "pipelineruns/batch-gateway/.tekton/odh-llm-d-batch-gateway-gc-pull-request.yaml",
+          "sha256": "8da57e363afdd88e7fa2999ce03faea1ab41e251beb7ac58a1baef38c62bef7f",
+          "replaces_existing_kc_file": false,
+          "differs_from_existing_kc_file": false
+        },
+        {
+          "path": "pipelineruns/batch-gateway/.tekton/odh-llm-d-batch-gateway-processor-pull-request.yaml",
+          "sha256": "698abbfa346b0c431fb02387eef70ceec5d4229b7d889e463033f3d731f155de",
+          "replaces_existing_kc_file": false,
+          "differs_from_existing_kc_file": false
+        }
+      ],
+      "source_sha": "05f1a8b1166e536221c1c6b52f56c7e532c11a0f",
+      "preserved_component_files": []
+    },
+    {
+      "repository": "data-connect-hub",
+      "status": "imported",
+      "files": [
+        {
+          "path": "pipelineruns/data-connect-hub/.tekton/odh-data-connect-hub-controller-pull-request.yaml",
+          "sha256": "21f0cf5eaccb2161ea5f573b0a7e67dbf36a2ca51c4b309fa152febe62d7099b",
+          "replaces_existing_kc_file": false,
+          "differs_from_existing_kc_file": false
+        },
+        {
+          "path": "pipelineruns/data-connect-hub/.tekton/odh-data-connect-hub-flight-pull-request.yaml",
+          "sha256": "3ec98f30ca456d3f2c90a2f6fb1a9ec8b2bd4f8b78533d636775f34a4426c934",
+          "replaces_existing_kc_file": false,
+          "differs_from_existing_kc_file": false
+        },
+        {
+          "path": "pipelineruns/data-connect-hub/.tekton/odh-data-connect-hub-rest-pull-request.yaml",
+          "sha256": "7f1d7448f77f583d73d506cf31952dd596a4c622eb78c8446f88bd6fecafdaf3",
+          "replaces_existing_kc_file": false,
+          "differs_from_existing_kc_file": false
+        }
+      ],
+      "source_sha": "fc81be42ffbd357e5498e64ff362a6f69e39748d",
+      "preserved_component_files": []
+    },
+    {
+      "repository": "data-science-pipelines",
+      "status": "imported",
+      "files": [
+        {
+          "path": "pipelineruns/data-science-pipelines/.tekton/odh-ml-pipelines-api-server-v2-pull-request.yaml",
+          "sha256": "dc601d11e6041ef73fcd9d7d8a2007aa68cdc3f7a92e9268a9329c70c827a7c9",
+          "replaces_existing_kc_file": false,
+          "differs_from_existing_kc_file": false
+        },
+        {
+          "path": "pipelineruns/data-science-pipelines/.tekton/odh-ml-pipelines-driver-pull-request.yaml",
+          "sha256": "8bd8b9d19585fdf5b4b7a095c57ca3d8f34b6b5bb6849ebc18365529e1ce8663",
+          "replaces_existing_kc_file": false,
+          "differs_from_existing_kc_file": false
+        },
+        {
+          "path": "pipelineruns/data-science-pipelines/.tekton/odh-ml-pipelines-launcher-pull-request.yaml",
+          "sha256": "e59e47e71e507ad686f4f676f1b97c87686b3cfd23d6100ac675fa10094227f0",
+          "replaces_existing_kc_file": false,
+          "differs_from_existing_kc_file": false
+        },
+        {
+          "path": "pipelineruns/data-science-pipelines/.tekton/odh-ml-pipelines-persistenceagent-v2-pull-request.yaml",
+          "sha256": "01e27d234464e1a3a165c517981820d21913b2ff385258f798d16ce14e7c9d54",
+          "replaces_existing_kc_file": false,
+          "differs_from_existing_kc_file": false
+        },
+        {
+          "path": "pipelineruns/data-science-pipelines/.tekton/odh-ml-pipelines-scheduledworkflow-v2-pull-request.yaml",
+          "sha256": "5854876c7c436ad0349d228572d295a6bddfd9f2cecede4b83204313e0e7265c",
+          "replaces_existing_kc_file": false,
+          "differs_from_existing_kc_file": false
+        }
+      ],
+      "source_sha": "797e5ca01cae72ec3f073bd2426c4a3944eb6d76",
+      "preserved_component_files": []
+    },
+    {
+      "repository": "data-science-pipelines-operator",
+      "status": "imported",
+      "files": [
+        {
+          "path": "pipelineruns/data-science-pipelines-operator/.tekton/odh-data-science-pipelines-operator-controller-pull-request.yaml",
+          "sha256": "f6b9e5286b07eaea2163eeb22054a3ceeed7f80fa3ebf57060c67465596a9498",
+          "replaces_existing_kc_file": false,
+          "differs_from_existing_kc_file": false
+        }
+      ],
+      "source_sha": "8766e5cb8cad352da908028fcbe42c7998ca706c",
+      "preserved_component_files": []
+    },
+    {
+      "repository": "distributed-workloads",
+      "status": "imported",
+      "files": [
+        {
+          "path": "pipelineruns/distributed-workloads/.tekton/odh-th-torch-cpu-py312-pull-request.yaml",
+          "sha256": "db3add4f632a64530ad390760e210c0a88e3c4800baa6d919b37828866ce8551",
+          "replaces_existing_kc_file": false,
+          "differs_from_existing_kc_file": false
+        },
+        {
+          "path": "pipelineruns/distributed-workloads/.tekton/odh-th-torch-cuda-py312-pull-request.yaml",
+          "sha256": "98ce486c6a5e142329001fecc60614301cf6491ce9b864f21b763ac558ed695c",
+          "replaces_existing_kc_file": false,
+          "differs_from_existing_kc_file": false
+        },
+        {
+          "path": "pipelineruns/distributed-workloads/.tekton/odh-th-torch-rocm-py312-pull-request.yaml",
+          "sha256": "2554b2fca8f03b5293158c88207c7b5c4c2e45ca788c4ed041429531fe6aef5c",
+          "replaces_existing_kc_file": false,
+          "differs_from_existing_kc_file": false
+        }
+      ],
+      "source_sha": "10568dd710bc7234e63a6ae2035f67580709552d",
+      "preserved_component_files": [
+        "odh-training-cuda130-torch210-py312-openmpi41-on-pull-request.yaml",
+        "odh-training-rocm64-torch210-py312-openmpi41-pull-request.yaml",
+        "ray-cpu-pull-request.yaml",
+        "ray-cuda-pull-request.yaml"
+      ]
+    },
+    {
+      "repository": "eval-hub",
+      "status": "imported",
+      "files": [
+        {
+          "path": "pipelineruns/eval-hub/.tekton/odh-eval-hub-pull-request.yaml",
+          "sha256": "0ace8edc37cc0b2a692aa389720f188ac7c80bbd43a52bd38ee173144c1554dd",
+          "replaces_existing_kc_file": false,
+          "differs_from_existing_kc_file": false
+        }
+      ],
+      "source_sha": "c01d87a1f924d36bd847365a69a187693dd36e78",
+      "preserved_component_files": []
+    },
+    {
+      "repository": "eval-hub-contrib",
+      "status": "imported",
+      "files": [
+        {
+          "path": "pipelineruns/eval-hub-contrib/.tekton/odh-eval-hub-inspectai-pull-request.yaml",
+          "sha256": "d2f7a5ee89a8b227161f5840b25506f71353d8421bc25eb24d9f885d7b22cde6",
+          "replaces_existing_kc_file": false,
+          "differs_from_existing_kc_file": false
+        },
+        {
+          "path": "pipelineruns/eval-hub-contrib/.tekton/odh-eval-hub-lighteval-pull-request.yaml",
+          "sha256": "08a558dc12786dee374d1ad776d74bd46b0b4d569b39a9974b97b3bf06d4e0d8",
+          "replaces_existing_kc_file": false,
+          "differs_from_existing_kc_file": false
+        }
+      ],
+      "source_sha": "68a8f6b933f77b9b3bac34dc51a6cbe05332a411",
+      "preserved_component_files": []
+    },
+    {
+      "repository": "feast",
+      "status": "imported",
+      "files": [
+        {
+          "path": "pipelineruns/feast/.tekton/odh-feast-mcp-pull-request.yaml",
+          "sha256": "3aedcb7a2aa968968f25e099fca665436003d240507d9dfe52b9c5b762019de9",
+          "replaces_existing_kc_file": false,
+          "differs_from_existing_kc_file": false
+        },
+        {
+          "path": "pipelineruns/feast/.tekton/odh-feast-operator-pull-request.yaml",
+          "sha256": "8fd5141b059ad7e2c4f527392760f3972bcad63c2e18b002f635833259721f9d",
+          "replaces_existing_kc_file": false,
+          "differs_from_existing_kc_file": false
+        },
+        {
+          "path": "pipelineruns/feast/.tekton/odh-feature-server-pull-request.yaml",
+          "sha256": "7906215f7177b1f690167674ababcd3c241fde541ce5e3a001a8bdcd06b01d92",
+          "replaces_existing_kc_file": false,
+          "differs_from_existing_kc_file": false
+        }
+      ],
+      "source_sha": "bd2ed7ff504a4be97154a87a50de48f15e2a29ce",
+      "preserved_component_files": []
+    },
+    {
+      "repository": "feast-module-operator",
+      "status": "imported",
+      "files": [
+        {
+          "path": "pipelineruns/feast-module-operator/.tekton/odh-feast-module-operator-pull-request.yaml",
+          "sha256": "be86cf0fd03ab80f747efe24b0c9d25caadda2aa9df3f5765c2e9bc26cf88aac",
+          "replaces_existing_kc_file": false,
+          "differs_from_existing_kc_file": false
+        }
+      ],
+      "source_sha": "06f927389d95418cdd2f1c75163f5f456bbd892b",
+      "preserved_component_files": []
+    },
+    {
+      "repository": "guardrails-detectors",
+      "status": "imported",
+      "files": [
+        {
+          "path": "pipelineruns/guardrails-detectors/.tekton/odh-guardrails-detector-huggingface-runtime-pull-request.yaml",
+          "sha256": "8b970b32253278efbfdbc8bf2c53a647b87ef89f9a00e7b724e584b8c4c5cd6e",
+          "replaces_existing_kc_file": false,
+          "differs_from_existing_kc_file": false
+        }
+      ],
+      "source_sha": "86cb0ac1df348313572c8c4d85a3bcfb18e8fefb",
+      "preserved_component_files": []
+    },
+    {
+      "repository": "kserve",
+      "status": "imported",
+      "files": [
+        {
+          "path": "pipelineruns/kserve/.tekton/odh-kserve-agent-pull-request.yaml",
+          "sha256": "48d73ada601060785c6bad9e36c01538890e124fecf52a2eb78111f66f4a2af7",
+          "replaces_existing_kc_file": false,
+          "differs_from_existing_kc_file": false
+        },
+        {
+          "path": "pipelineruns/kserve/.tekton/odh-kserve-autogluon-server-on-pull-request.yaml",
+          "sha256": "cb313dda811fbcda56f0063f53a76f01955dc06f107a5cee4a9aa81173b5b9fd",
+          "replaces_existing_kc_file": false,
+          "differs_from_existing_kc_file": false
+        },
+        {
+          "path": "pipelineruns/kserve/.tekton/odh-kserve-controller-pull-request.yaml",
+          "sha256": "9fb4308c2c18691ddfd8fe4d1a31918d57b9df924d3a0fc9f202c29846c84aca",
+          "replaces_existing_kc_file": false,
+          "differs_from_existing_kc_file": false
+        },
+        {
+          "path": "pipelineruns/kserve/.tekton/odh-kserve-llmisvc-controller-pull-request.yaml",
+          "sha256": "eb74cf6cdcd70084bec502ec1de14a3ed8cfee899f4c106ef98e4cdb7839a58a",
+          "replaces_existing_kc_file": false,
+          "differs_from_existing_kc_file": false
+        },
+        {
+          "path": "pipelineruns/kserve/.tekton/odh-kserve-localmodel-controller-pull-request.yaml",
+          "sha256": "8c64744f719ca55ca42ae5799db871553f657bac8286a29b95c820c9f10e59a3",
+          "replaces_existing_kc_file": false,
+          "differs_from_existing_kc_file": false
+        },
+        {
+          "path": "pipelineruns/kserve/.tekton/odh-kserve-localmodelnode-agent-pull-request.yaml",
+          "sha256": "8d03907992c36e615d6c9b8c1a42bc6218bf3010c0f679b9f79ba3103feecf48",
+          "replaces_existing_kc_file": false,
+          "differs_from_existing_kc_file": false
+        },
+        {
+          "path": "pipelineruns/kserve/.tekton/odh-kserve-module-operator-pull-request.yaml",
+          "sha256": "ea703daf637f39d5b07ccbc84e55d7b5cf96572233742f13f1a0abf59cf59b1e",
+          "replaces_existing_kc_file": false,
+          "differs_from_existing_kc_file": false
+        },
+        {
+          "path": "pipelineruns/kserve/.tekton/odh-kserve-router-pull-request.yaml",
+          "sha256": "e4759fd50c72f5f59a4844f431c6d7a234a3fea88dcb7d82ebbb7c4ac3dd62df",
+          "replaces_existing_kc_file": false,
+          "differs_from_existing_kc_file": false
+        },
+        {
+          "path": "pipelineruns/kserve/.tekton/odh-kserve-storage-initializer-pull-request.yaml",
+          "sha256": "aedc6db3435217ce2e9934b304cda750a893558aaffd2887dcf475fd4a5e4ca0",
+          "replaces_existing_kc_file": false,
+          "differs_from_existing_kc_file": false
+        }
+      ],
+      "source_sha": "a414a945c2dd85ae38c6aa7d9529bb1dd904fcf0",
+      "preserved_component_files": []
+    },
+    {
+      "repository": "kube-auth-proxy",
+      "status": "imported",
+      "files": [
+        {
+          "path": "pipelineruns/kube-auth-proxy/.tekton/odh-kube-auth-proxy-pull-request.yaml",
+          "sha256": "5f6f74839eebcf286273042706b4efff07ac26bb323ee9cfc2128a7db3b28a3e",
+          "replaces_existing_kc_file": false,
+          "differs_from_existing_kc_file": false
+        }
+      ],
+      "source_sha": "cf87bdb8133b69078dc446ebcb2984db9a3653c3",
+      "preserved_component_files": []
+    },
+    {
+      "repository": "kube-rbac-proxy",
+      "status": "imported",
+      "files": [
+        {
+          "path": "pipelineruns/kube-rbac-proxy/.tekton/odh-kube-rbac-proxy-pull-request.yaml",
+          "sha256": "d15f154d657e0d007fd4dcb6e3b446f5cbb7bdda3adf6f887a7ab25dd6ab11ec",
+          "replaces_existing_kc_file": false,
+          "differs_from_existing_kc_file": false
+        }
+      ],
+      "source_sha": "39b6c4de31eccdca00b8be7ca9c889b7ac997e30",
+      "preserved_component_files": []
+    },
+    {
+      "repository": "kubeflow",
+      "status": "imported",
+      "files": [
+        {
+          "path": "pipelineruns/kubeflow/.tekton/odh-kf-notebook-controller-pull-request.yaml",
+          "sha256": "62388ec09be1bbed769b8aad17c55b38397080b3b562ecc94c551cbcae06d575",
+          "replaces_existing_kc_file": false,
+          "differs_from_existing_kc_file": false
+        },
+        {
+          "path": "pipelineruns/kubeflow/.tekton/odh-notebook-controller-pull-request.yaml",
+          "sha256": "177f5a72e32390dc0cea30266f9636672ecfdfabb31b91e8227dd3ad9473f30a",
+          "replaces_existing_kc_file": false,
+          "differs_from_existing_kc_file": false
+        }
+      ],
+      "source_sha": "4d8204cd520f429a8faa6145ec9dc4c8c9778674",
+      "preserved_component_files": []
+    },
+    {
+      "repository": "kuberay",
+      "status": "imported",
+      "files": [
+        {
+          "path": "pipelineruns/kuberay/.tekton/odh-kuberay-operator-controller-pull-request.yaml",
+          "sha256": "8d858ff01448aa33276617df1926b7ae59de02c43dad5d07a6a95f17d9bc81e2",
+          "replaces_existing_kc_file": false,
+          "differs_from_existing_kc_file": false
+        }
+      ],
+      "source_sha": "46cc29be2adc8b33eafeddf82f09a5a60ab71794",
+      "preserved_component_files": []
+    },
+    {
+      "repository": "kv-cache-evictor",
+      "status": "imported",
+      "files": [
+        {
+          "path": "pipelineruns/kv-cache-evictor/.tekton/odh-llm-d-kv-pvc-evictor-pull-request.yaml",
+          "sha256": "c812955c75302fbdd2a6eb9a03c2b8a58ee24e8e89d54b2c3fa767376d665810",
+          "replaces_existing_kc_file": false,
+          "differs_from_existing_kc_file": false
+        }
+      ],
+      "source_sha": "a9c779f0bf5c4b31c2ec269765e7228eb274a48c",
+      "preserved_component_files": []
+    },
+    {
+      "repository": "llama-stack-provider-trustyai-garak",
+      "status": "imported",
+      "files": [
+        {
+          "path": "pipelineruns/llama-stack-provider-trustyai-garak/.tekton/odh-trustyai-garak-lls-provider-dsp-pull-request.yaml",
+          "sha256": "0ff28b216d597d71867a013b5feeec5e5bd272ac7431cc17a14efcdecd3d27b8",
+          "replaces_existing_kc_file": false,
+          "differs_from_existing_kc_file": false
+        }
+      ],
+      "source_sha": "e9880f86c297739103f144b809ae6575b19c57d8",
+      "preserved_component_files": []
+    },
+    {
+      "repository": "llm-d-async",
+      "status": "imported",
+      "files": [
+        {
+          "path": "pipelineruns/llm-d-async/.tekton/odh-llm-d-async-pull-request.yaml",
+          "sha256": "d086eda62bd88895dd819601f0d085032f53af1143f929a9d87cf27bd941b841",
+          "replaces_existing_kc_file": false,
+          "differs_from_existing_kc_file": false
+        }
+      ],
+      "source_sha": "49a95a679c2609bcbaddc5e4ecdd69773e6f8a5e",
+      "preserved_component_files": []
+    },
+    {
+      "repository": "llm-d-batch-gateway-operator",
+      "status": "imported",
+      "files": [
+        {
+          "path": "pipelineruns/llm-d-batch-gateway-operator/.tekton/odh-llm-d-batch-gateway-operator-pull-request.yaml",
+          "sha256": "72e545c9d18e137e76c1de8044a761aaf6cfa68b45265af156742ccd4aaa6311",
+          "replaces_existing_kc_file": false,
+          "differs_from_existing_kc_file": false
+        }
+      ],
+      "source_sha": "cb33d3579ad00a5c31b4fcbd9afdb57d8189161b",
+      "preserved_component_files": []
+    },
+    {
+      "repository": "llm-d-router",
+      "status": "imported",
+      "files": [
+        {
+          "path": "pipelineruns/llm-d-router/.tekton/odh-llm-d-router-disagg-sidecar-pull-request.yaml",
+          "sha256": "d15f05f035a564ba53481fb6a383f80aba56b76f15e0c211ae5fbacec6bd689d",
+          "replaces_existing_kc_file": false,
+          "differs_from_existing_kc_file": false
+        },
+        {
+          "path": "pipelineruns/llm-d-router/.tekton/odh-llm-d-router-endpoint-picker-pull-request.yaml",
+          "sha256": "19e00c555f345ca5f64bc49c68e93b7082133ab46902119d45e827c6c5a72022",
+          "replaces_existing_kc_file": false,
+          "differs_from_existing_kc_file": false
+        }
+      ],
+      "source_sha": "05c60fd1db4900a00f1ad8533498176a268aa476",
+      "preserved_component_files": []
+    },
+    {
+      "repository": "lm-evaluation-harness",
+      "status": "imported",
+      "files": [
+        {
+          "path": "pipelineruns/lm-evaluation-harness/.tekton/odh-ta-lmes-job-pull-request.yaml",
+          "sha256": "04604115bc3b12dfcb50ebb1074210ff34ab82895e5d890d9bdbf29a51f3955f",
+          "replaces_existing_kc_file": false,
+          "differs_from_existing_kc_file": false
+        }
+      ],
+      "source_sha": "4a05cb2162ea413bb4a1eb4b2c5497ab6f499d55",
+      "preserved_component_files": []
+    },
+    {
+      "repository": "mcp-lifecycle-module-operator",
+      "status": "imported",
+      "files": [
+        {
+          "path": "pipelineruns/mcp-lifecycle-module-operator/.tekton/odh-mcp-lifecycle-module-operator-pull-request.yaml",
+          "sha256": "d6e45ee6f47aa3d3ed9e0b94d954eb4f3a68e3908759043116d3648513ae5c7b",
+          "replaces_existing_kc_file": false,
+          "differs_from_existing_kc_file": false
+        }
+      ],
+      "source_sha": "53095ac7f347bd68b4a974e799402ba8271d296d",
+      "preserved_component_files": []
+    },
+    {
+      "repository": "mcp-lifecycle-operator",
+      "status": "imported",
+      "files": [
+        {
+          "path": "pipelineruns/mcp-lifecycle-operator/.tekton/odh-mcp-lifecycle-operator-pull-request.yaml",
+          "sha256": "58e995339f56a6f60be1271b7306be4e9b8646ea4c6f3b87d33c473710728f6e",
+          "replaces_existing_kc_file": false,
+          "differs_from_existing_kc_file": false
+        }
+      ],
+      "source_sha": "a8ff4babbd2ff417317afc2b9c3b0775334a2b3d",
+      "preserved_component_files": []
+    },
+    {
+      "repository": "ml-metadata",
+      "status": "imported",
+      "files": [
+        {
+          "path": "pipelineruns/ml-metadata/.tekton/odh-mlmd-grpc-server-pull-request.yaml",
+          "sha256": "3862069571875b4a47541ddf9e2cbdae56055dafe4d9311b7bd0cdd36637eb7a",
+          "replaces_existing_kc_file": false,
+          "differs_from_existing_kc_file": false
+        }
+      ],
+      "source_sha": "18605311dba2d536e827d7413f6a4ee6be46353b",
+      "preserved_component_files": []
+    },
+    {
+      "repository": "mlflow",
+      "status": "imported",
+      "files": [
+        {
+          "path": "pipelineruns/mlflow/.tekton/mlflow-pull-request.yaml",
+          "sha256": "6ed37b8e84461153e31fa33beff2373006a9ec1d2d45dfe8bdde18a8838442b6",
+          "replaces_existing_kc_file": false,
+          "differs_from_existing_kc_file": false
+        }
+      ],
+      "source_sha": "5e3a2b8ed8070b88c16960e8b08efdccd768c525",
+      "preserved_component_files": []
+    },
+    {
+      "repository": "mlflow-operator",
+      "status": "imported",
+      "files": [
+        {
+          "path": "pipelineruns/mlflow-operator/.tekton/odh-mlflow-operator-pull-request.yaml",
+          "sha256": "ff9c76483b71f0965bc8daf0d9e0d7c362ecac4d01e31074fa05a4230973c984",
+          "replaces_existing_kc_file": false,
+          "differs_from_existing_kc_file": false
+        }
+      ],
+      "source_sha": "d4567190c9944536fa3a31c41de0e32fbbc79315",
+      "preserved_component_files": []
+    },
+    {
+      "repository": "model-metadata-collection",
+      "status": "imported",
+      "files": [
+        {
+          "path": "pipelineruns/model-metadata-collection/.tekton/odh-model-metadata-collection-pull-reques.yaml",
+          "sha256": "a3eaf1f2b82673d4e6472961ffca49e72e204c5d491095a16b3327e2a657d11e",
+          "replaces_existing_kc_file": false,
+          "differs_from_existing_kc_file": false
+        }
+      ],
+      "source_sha": "b59bc79a678b0a1468f2e787148178071d5a02a4",
+      "preserved_component_files": []
+    },
+    {
+      "repository": "model-registry",
+      "status": "imported",
+      "files": [
+        {
+          "path": "pipelineruns/model-registry/.tekton/odh-model-registry-job-async-upload-pull-request.yaml",
+          "sha256": "50e9a9bfd472fc052c6c682b61c24600d14ce6c3678bb4eac74ada332d46d161",
+          "replaces_existing_kc_file": false,
+          "differs_from_existing_kc_file": false
+        },
+        {
+          "path": "pipelineruns/model-registry/.tekton/odh-model-registry-pull-request.yaml",
+          "sha256": "f6d2366f6e20db30a804c3211aff343d8c460b6c106b3b4fa0a2c07d4ed510c2",
+          "replaces_existing_kc_file": false,
+          "differs_from_existing_kc_file": false
+        }
+      ],
+      "source_sha": "ebee2378bee7d2bfba561ddfb70146d358bea714",
+      "preserved_component_files": []
+    },
+    {
+      "repository": "model-registry-operator",
+      "status": "imported",
+      "files": [
+        {
+          "path": "pipelineruns/model-registry-operator/.tekton/odh-model-registry-operator-pull-request.yaml",
+          "sha256": "fd4cbe3192c74842909a5efc241161ff794f9a5ae1e9c74d671504796814d0c2",
+          "replaces_existing_kc_file": false,
+          "differs_from_existing_kc_file": false
+        }
+      ],
+      "source_sha": "c5de233c977526bb02d5f436aa7c30422656c3a2",
+      "preserved_component_files": []
+    },
+    {
+      "repository": "modelexpress",
+      "status": "imported",
+      "files": [
+        {
+          "path": "pipelineruns/modelexpress/.tekton/odh-modelexpress-operator-pull-request.yaml",
+          "sha256": "e39cd253b09068c751e9c78c83e70c12b49fb0b27e82c8d1fed7aab3412430e7",
+          "replaces_existing_kc_file": false,
+          "differs_from_existing_kc_file": false
+        },
+        {
+          "path": "pipelineruns/modelexpress/.tekton/odh-modelexpress-pull-request.yaml",
+          "sha256": "5f7ca50bf5816a03d70e4f0b1f4f9b89cb31d6f6294ffdd80184ac996b1ed39b",
+          "replaces_existing_kc_file": false,
+          "differs_from_existing_kc_file": false
+        }
+      ],
+      "source_sha": "2bf7b1bb6d98f3264441b312e994333c7f9fdc04",
+      "preserved_component_files": []
+    },
+    {
+      "repository": "models-as-a-service",
+      "status": "imported",
+      "files": [
+        {
+          "path": "pipelineruns/models-as-a-service/.tekton/odh-maas-api-pull-request.yaml",
+          "sha256": "7deb292105d374066b584180f23532d15a75971fafc93ce9928d4427df16d0a4",
+          "replaces_existing_kc_file": false,
+          "differs_from_existing_kc_file": false
+        },
+        {
+          "path": "pipelineruns/models-as-a-service/.tekton/odh-maas-controller-pull-request.yaml",
+          "sha256": "f6215f374917288b6ec3bbaf6b549b1da89ec3800b1b274271448c1a6cd5ab80",
+          "replaces_existing_kc_file": false,
+          "differs_from_existing_kc_file": false
+        },
+        {
+          "path": "pipelineruns/models-as-a-service/.tekton/odh-maas-discovery-pull-request.yaml",
+          "sha256": "f8212aa0d9a46ff4d142d7923834753d3cd1d9c6124127946898ce7dc3bf1ace",
+          "replaces_existing_kc_file": false,
+          "differs_from_existing_kc_file": false
+        }
+      ],
+      "source_sha": "97f8358fca0bb9adb42bc430e89e4bd98313451d",
+      "preserved_component_files": []
+    },
+    {
+      "repository": "models-perf-benchmark-data",
+      "status": "imported",
+      "files": [
+        {
+          "path": "pipelineruns/models-perf-benchmark-data/.tekton/odh-model-performance-data-pull-request.yaml",
+          "sha256": "1bf029ef1fb89ae1f57cfafae4578f91fae507f976f42b1fd84510f8881734db",
+          "replaces_existing_kc_file": false,
+          "differs_from_existing_kc_file": false
+        }
+      ],
+      "source_sha": "ea21f0ed952b58a632d6b087969a9c76be77de77",
+      "access": "authenticated",
+      "preserved_component_files": []
+    },
+    {
+      "repository": "must-gather",
+      "status": "imported",
+      "files": [
+        {
+          "path": "pipelineruns/must-gather/.tekton/odh-must-gather-pull-request.yaml",
+          "sha256": "c65a305449b33e851ac677c4dbd3ec4bd3366a839185b7266104517852221396",
+          "replaces_existing_kc_file": false,
+          "differs_from_existing_kc_file": false
+        }
+      ],
+      "source_sha": "2b7b054de78005350e0d231f92b6905bdd5f683b",
+      "preserved_component_files": []
+    },
+    {
+      "repository": "notebooks",
+      "status": "imported",
+      "files": [
+        {
+          "path": "pipelineruns/notebooks/.tekton/odh-pipeline-runtime-datascience-cpu-py312-pull-request.yaml",
+          "sha256": "18a0603f9f7dfc801ac4868ae5130f86122272a31e51a823beae2b8b6dfb308b",
+          "replaces_existing_kc_file": false,
+          "differs_from_existing_kc_file": false
+        },
+        {
+          "path": "pipelineruns/notebooks/.tekton/odh-pipeline-runtime-minimal-cpu-py312-pull-request.yaml",
+          "sha256": "d2981e39f178ac79aeb8d7008c1c3e0d26b76b13c6d83ae5f9849dc8b7e2f04d",
+          "replaces_existing_kc_file": false,
+          "differs_from_existing_kc_file": false
+        },
+        {
+          "path": "pipelineruns/notebooks/.tekton/odh-pipeline-runtime-pytorch-cuda-py312-pull-request.yaml",
+          "sha256": "c8721885f9bb34aee0cbff13ba5c5d2b5135a7f5e896a1d9e666500e7a3676a5",
+          "replaces_existing_kc_file": false,
+          "differs_from_existing_kc_file": false
+        },
+        {
+          "path": "pipelineruns/notebooks/.tekton/odh-pipeline-runtime-pytorch-llmcompressor-cuda-py312-pull-request.yaml",
+          "sha256": "873a2fc1dd90c21f853371326e479cd87b4dd32cf34fb398b4c9018d12546971",
+          "replaces_existing_kc_file": false,
+          "differs_from_existing_kc_file": false
+        },
+        {
+          "path": "pipelineruns/notebooks/.tekton/odh-pipeline-runtime-tensorflow-cuda-py312-pull-request.yaml",
+          "sha256": "102b4c55f7868fca2a5e13bcc7695ad2e8315662759627fb4d484ba3e2cc4bb8",
+          "replaces_existing_kc_file": false,
+          "differs_from_existing_kc_file": false
+        },
+        {
+          "path": "pipelineruns/notebooks/.tekton/odh-workbench-codeserver-datascience-cpu-py312-pull-request.yaml",
+          "sha256": "1d29df32556b34e44bf2f9b4feca77f1405e992f8225eb54feb9fa80b2b9c161",
+          "replaces_existing_kc_file": false,
+          "differs_from_existing_kc_file": false
+        },
+        {
+          "path": "pipelineruns/notebooks/.tekton/odh-workbench-codeserver-minimal-cpu-py312-pull-request.yaml",
+          "sha256": "5705ff0fa9e715697ac168fd1a7e13dfc3cba043db7ef0c413fbc268a05c7cde",
+          "replaces_existing_kc_file": false,
+          "differs_from_existing_kc_file": false
+        },
+        {
+          "path": "pipelineruns/notebooks/.tekton/odh-workbench-jupyter-datascience-cpu-py312-pull-request.yaml",
+          "sha256": "f339bb1bad303acbc7b7a91bf5e1663f4496856995caee00edfa711158f197eb",
+          "replaces_existing_kc_file": false,
+          "differs_from_existing_kc_file": false
+        },
+        {
+          "path": "pipelineruns/notebooks/.tekton/odh-workbench-jupyter-minimal-cpu-py312-pull-request.yaml",
+          "sha256": "96249e8991b13644caea636da0bfd0552fc562f6a2c7850ee21e04afad928fb8",
+          "replaces_existing_kc_file": false,
+          "differs_from_existing_kc_file": false
+        },
+        {
+          "path": "pipelineruns/notebooks/.tekton/odh-workbench-jupyter-minimal-cuda-py312-pull-request.yaml",
+          "sha256": "010f0b36d427634bbb3736487e17d67c4079b7941171cffabcea543c5110a375",
+          "replaces_existing_kc_file": false,
+          "differs_from_existing_kc_file": false
+        },
+        {
+          "path": "pipelineruns/notebooks/.tekton/odh-workbench-jupyter-minimal-rocm-py312-pull-request.yaml",
+          "sha256": "fe8e259c605d3a3b9a7d82d36f00ddb2dd56db90bcefdbca9445d2aef33161ba",
+          "replaces_existing_kc_file": false,
+          "differs_from_existing_kc_file": false
+        },
+        {
+          "path": "pipelineruns/notebooks/.tekton/odh-workbench-jupyter-pytorch-cuda-py312-pull-request.yaml",
+          "sha256": "595aaad34159daac4cd94cca39139c73bed8e00091feedc472052d85643c5fe8",
+          "replaces_existing_kc_file": false,
+          "differs_from_existing_kc_file": false
+        },
+        {
+          "path": "pipelineruns/notebooks/.tekton/odh-workbench-jupyter-pytorch-llmcompressor-cuda-py312-pull-request.yaml",
+          "sha256": "5787ad0ed751ab61f9130a936733cb303865d9e6c04c18a5c3899f35ba397f5c",
+          "replaces_existing_kc_file": false,
+          "differs_from_existing_kc_file": false
+        },
+        {
+          "path": "pipelineruns/notebooks/.tekton/odh-workbench-jupyter-tensorflow-cuda-py312-pull-request.yaml",
+          "sha256": "42ef5e810c955180f748e586975d42c810f0e83b818f33a3acadc0cd9d044283",
+          "replaces_existing_kc_file": false,
+          "differs_from_existing_kc_file": false
+        },
+        {
+          "path": "pipelineruns/notebooks/.tekton/odh-workbench-jupyter-universal-cpu-py312-pull-request.yaml",
+          "sha256": "1935069330bfcfa04e2a5ba876aca288798c41459a9fcc17922e1d1c9c1d77b9",
+          "replaces_existing_kc_file": false,
+          "differs_from_existing_kc_file": false
+        }
+      ],
+      "source_sha": "b0f9d8a763a572611465cf8ad588ed7e2089f520",
+      "preserved_component_files": [
+        "odh-workbench-che-code-cpu-py312-ubi9-pull-request.yaml"
+      ]
+    },
+    {
+      "repository": "odh-cli",
+      "status": "imported",
+      "files": [
+        {
+          "path": "pipelineruns/odh-cli/.tekton/odh-cli-pull-request.yaml",
+          "sha256": "6170620a40c471aebd68f6047d681e2a386f454977de40140bb82cddf951f733",
+          "replaces_existing_kc_file": false,
+          "differs_from_existing_kc_file": false
+        }
+      ],
+      "source_sha": "137df1bc6c6a0e457f50159ab808f7e2972f50a9",
+      "preserved_component_files": []
+    },
+    {
+      "repository": "odh-dashboard",
+      "status": "imported",
+      "files": [
+        {
+          "path": "pipelineruns/odh-dashboard/.tekton/odh-core-bff-pull-request.yaml",
+          "sha256": "8b7bef6ba1808eb8e7ea87d4a3695a202a1f380c2abf653eebc5358e0cacbbf3",
+          "replaces_existing_kc_file": true,
+          "differs_from_existing_kc_file": true
+        },
+        {
+          "path": "pipelineruns/odh-dashboard/.tekton/odh-dashboard-operator-pull-request.yaml",
+          "sha256": "fd3aaf796b935b88c7d09eebee5eabda20f38fce24171acf7544c69ad9ecf627",
+          "replaces_existing_kc_file": false,
+          "differs_from_existing_kc_file": false
+        },
+        {
+          "path": "pipelineruns/odh-dashboard/.tekton/odh-dashboard-pull-request.yaml",
+          "sha256": "c058e143a72483262cbb605492a9e3b92e7513f4283acea7af700eeb1a88479a",
+          "replaces_existing_kc_file": true,
+          "differs_from_existing_kc_file": true
+        },
+        {
+          "path": "pipelineruns/odh-dashboard/.tekton/odh-mod-arch-agent-ops-pull-request.yaml",
+          "sha256": "d461852f089d98041ba6aad38522ad285c696414bda9aed1e1aa493d14763735",
+          "replaces_existing_kc_file": true,
+          "differs_from_existing_kc_file": true
+        },
+        {
+          "path": "pipelineruns/odh-dashboard/.tekton/odh-mod-arch-ai-safety-pull-request.yaml",
+          "sha256": "faf794e0380746f973482655989226dc1978885cb0e5f3b39d2322e70803fb8c",
+          "replaces_existing_kc_file": false,
+          "differs_from_existing_kc_file": false
+        },
+        {
+          "path": "pipelineruns/odh-dashboard/.tekton/odh-mod-arch-automl-pull-request.yaml",
+          "sha256": "2cca2ff51e3c39da148c88d7544c8fd68d984849cf9e4c82b5d6ef71aab1e340",
+          "replaces_existing_kc_file": true,
+          "differs_from_existing_kc_file": true
+        },
+        {
+          "path": "pipelineruns/odh-dashboard/.tekton/odh-mod-arch-autorag-pull-request.yaml",
+          "sha256": "6f98e01c830f32d64a3e73efd8247849567121c5dd9962b1b6b7ddac55667411",
+          "replaces_existing_kc_file": true,
+          "differs_from_existing_kc_file": true
+        },
+        {
+          "path": "pipelineruns/odh-dashboard/.tekton/odh-mod-arch-data-connect-hub-pull-request.yaml",
+          "sha256": "f58327ae95292467fdb9d4b49168c66d8b026d6b442b54ba4be79e97be878ded",
+          "replaces_existing_kc_file": true,
+          "differs_from_existing_kc_file": true
+        },
+        {
+          "path": "pipelineruns/odh-dashboard/.tekton/odh-mod-arch-data-registry-pull-request.yaml",
+          "sha256": "488dad239061008bb01c0fd2bb8be9a252095c6800c6089da9a7c822ff81f5dc",
+          "replaces_existing_kc_file": false,
+          "differs_from_existing_kc_file": false
+        },
+        {
+          "path": "pipelineruns/odh-dashboard/.tekton/odh-mod-arch-eval-hub-pull-request.yaml",
+          "sha256": "f777a3de01f42e2836789d53db7aed193c9d93269e112eb55bf3a8efe9b203cd",
+          "replaces_existing_kc_file": false,
+          "differs_from_existing_kc_file": false
+        },
+        {
+          "path": "pipelineruns/odh-dashboard/.tekton/odh-mod-arch-gen-ai-pull-request.yaml",
+          "sha256": "8daa6ea16ee278504903e77f91dcc8949c2e425b4d0b5ec48202f311be735822",
+          "replaces_existing_kc_file": true,
+          "differs_from_existing_kc_file": true
+        },
+        {
+          "path": "pipelineruns/odh-dashboard/.tekton/odh-mod-arch-maas-pull-request.yaml",
+          "sha256": "f73242505efa1092a991d680026a25bc6c4a419cad25d0b8b4e88c24c0783128",
+          "replaces_existing_kc_file": false,
+          "differs_from_existing_kc_file": false
+        },
+        {
+          "path": "pipelineruns/odh-dashboard/.tekton/odh-mod-arch-mlflow-pull-request.yaml",
+          "sha256": "cabd5c1b242eccd65c7d8b7bfbb6fc532018b65a5ebd14f3c7e7c5556096c3b1",
+          "replaces_existing_kc_file": false,
+          "differs_from_existing_kc_file": false
+        },
+        {
+          "path": "pipelineruns/odh-dashboard/.tekton/odh-mod-arch-model-registry-pull-request.yaml",
+          "sha256": "532dcae4541c1de81e32049b3eb7f0726b24bfbee4529c755477a23326a669f2",
+          "replaces_existing_kc_file": true,
+          "differs_from_existing_kc_file": true
+        },
+        {
+          "path": "pipelineruns/odh-dashboard/.tekton/odh-mod-arch-notebooks-pull-request.yaml",
+          "sha256": "9f96310e94d615db6aa5a4c2dc5e9248e04510bd422713e52273b4861a8854b4",
+          "replaces_existing_kc_file": true,
+          "differs_from_existing_kc_file": true
+        }
+      ],
+      "source_sha": "1d70e0e17fcf4052313be37074e4e0e11fc82477",
+      "preserved_component_files": []
+    },
+    {
+      "repository": "odh-model-controller",
+      "status": "imported",
+      "files": [
+        {
+          "path": "pipelineruns/odh-model-controller/.tekton/odh-model-controller-pull-request.yaml",
+          "sha256": "bba92b1b5076bc3ee384b8cfbf974a86277810662d6dfdead2792f85f9d5e8e3",
+          "replaces_existing_kc_file": false,
+          "differs_from_existing_kc_file": false
+        },
+        {
+          "path": "pipelineruns/odh-model-controller/.tekton/odh-model-serving-api-pull-request.yaml",
+          "sha256": "c4629b3221d22121d3ad2e4b57ef99baece2c9b8f2e619c98bee64c1688f7751",
+          "replaces_existing_kc_file": false,
+          "differs_from_existing_kc_file": false
+        }
+      ],
+      "source_sha": "d46f6173d175131a026d455a456f14d8a2b6b617",
+      "preserved_component_files": []
+    },
+    {
+      "repository": "odh-observability",
+      "status": "imported",
+      "files": [
+        {
+          "path": "pipelineruns/odh-observability/.tekton/odh-observability-pull-request.yaml",
+          "sha256": "b54ee881b8d27ccea93d14f36778bf050b75da06182dfccc8e0ec0672ff697dc",
+          "replaces_existing_kc_file": false,
+          "differs_from_existing_kc_file": false
+        }
+      ],
+      "source_sha": "65f64ab242322aeff8b577cd276ec92de4cdf31b",
+      "preserved_component_files": []
+    },
+    {
+      "repository": "ogx-distribution",
+      "status": "imported",
+      "files": [
+        {
+          "path": "pipelineruns/ogx-distribution/.tekton/odh-ogx-core-pull-request.yaml",
+          "sha256": "876df7d8c4595feaa4ce70d8422550f5157a8abb003b700c97fe56fec2fdae5e",
+          "replaces_existing_kc_file": false,
+          "differs_from_existing_kc_file": false
+        }
+      ],
+      "source_sha": "4e8beaee93b94a037f7a20e0a4ac7eee3f1913bc",
+      "preserved_component_files": []
+    },
+    {
+      "repository": "ogx-k8s-operator",
+      "status": "imported",
+      "files": [
+        {
+          "path": "pipelineruns/ogx-k8s-operator/.tekton/odh-ogx-k8s-operator-pull-request.yaml",
+          "sha256": "881b0b2d522d1b0c27c05163f7ef9a50b003eda47497aa8d8b4df36624eaf86e",
+          "replaces_existing_kc_file": false,
+          "differs_from_existing_kc_file": false
+        },
+        {
+          "path": "pipelineruns/ogx-k8s-operator/.tekton/odh-ogx-module-operator-pull-request.yaml",
+          "sha256": "9a2d6129d7a84042d891f7b15db1134b16efd5835dbd6d564f4696289e96474c",
+          "replaces_existing_kc_file": false,
+          "differs_from_existing_kc_file": false
+        }
+      ],
+      "source_sha": "4bf773b14440275491e158f24283b965d93e743c",
+      "preserved_component_files": []
+    },
+    {
+      "repository": "openshell",
+      "status": "imported",
+      "files": [
+        {
+          "path": "pipelineruns/openshell/.tekton/odh-openshell-cli-pull-request.yaml",
+          "sha256": "9a6d83ab2c247f2242949d12b2ced629edc5434b85b9215db80508e35829a47e",
+          "replaces_existing_kc_file": false,
+          "differs_from_existing_kc_file": false
+        },
+        {
+          "path": "pipelineruns/openshell/.tekton/odh-openshell-gateway-pull-request.yaml",
+          "sha256": "11c5746cb46bf4ca04485bde9ea964e34e23efcdb46a671547574d9943f36dc0",
+          "replaces_existing_kc_file": false,
+          "differs_from_existing_kc_file": false
+        },
+        {
+          "path": "pipelineruns/openshell/.tekton/odh-openshell-sandbox-pull-request.yaml",
+          "sha256": "0c79cab7777fc4bb81b1162ab6bc5df923152e56825473088a6803b2cc59d2e1",
+          "replaces_existing_kc_file": false,
+          "differs_from_existing_kc_file": false
+        },
+        {
+          "path": "pipelineruns/openshell/.tekton/odh-openshell-supervisor-pull-request.yaml",
+          "sha256": "9eeedf251f8d00a7289009f66e5a009ea0f89bcdb68e78b37a402e6783e8b0c2",
+          "replaces_existing_kc_file": false,
+          "differs_from_existing_kc_file": false
+        }
+      ],
+      "source_sha": "9fd0c1fbb2f26149d65e942e36e63ccc92887c95",
+      "preserved_component_files": []
+    },
+    {
+      "repository": "openshell-dashboard",
+      "status": "imported",
+      "files": [
+        {
+          "path": "pipelineruns/openshell-dashboard/.tekton/odh-openshell-dashboard-pull-request.yaml",
+          "sha256": "f6ce64b15840d885661aaf7abd4e0b3990f4016e2a8bd5f544db0d10a812ca9e",
+          "replaces_existing_kc_file": false,
+          "differs_from_existing_kc_file": false
+        }
+      ],
+      "source_sha": "f6b8e87709e241162bb135952fb8e8a556421a62",
+      "preserved_component_files": []
+    },
+    {
+      "repository": "openvino_model_server",
+      "status": "imported",
+      "files": [
+        {
+          "path": "pipelineruns/openvino_model_server/.tekton/odh-openvino-model-server-pull-request.yaml",
+          "sha256": "ad305db8828b1d80ad35c4a4588f05921fcfeca4b88382f6719d405af0605e84",
+          "replaces_existing_kc_file": false,
+          "differs_from_existing_kc_file": false
+        }
+      ],
+      "source_sha": "09a7bc2815e620ab04f7d8eb16219e1ecf7c3d80",
+      "preserved_component_files": []
+    },
+    {
+      "repository": "pipelines-components",
+      "status": "imported",
+      "files": [
+        {
+          "path": "pipelineruns/pipelines-components/.tekton/odh-automl-pull-request.yaml",
+          "sha256": "0e262ac1b37b27714b8203393c7daa5744a723e99bdd60dbcfef122c0b27d549",
+          "replaces_existing_kc_file": false,
+          "differs_from_existing_kc_file": false
+        },
+        {
+          "path": "pipelineruns/pipelines-components/.tekton/odh-autorag-inference-pull-request.yaml",
+          "sha256": "03d21fa6c53d9393393b4127644141459a83cc87dd296d426bbc93312a463fdf",
+          "replaces_existing_kc_file": false,
+          "differs_from_existing_kc_file": false
+        },
+        {
+          "path": "pipelineruns/pipelines-components/.tekton/odh-autorag-on-pull-request.yaml",
+          "sha256": "edd81f8fbe8b64739f4f648f58f4d1cb2898535da4f088f1670df74c8af49be2",
+          "replaces_existing_kc_file": false,
+          "differs_from_existing_kc_file": false
+        },
+        {
+          "path": "pipelineruns/pipelines-components/.tekton/odh-pipelines-components-pull-request.yaml",
+          "sha256": "38fe500a5d9db9498807af80e349c46f2c120ee9306b606e8308e191bf6e1552",
+          "replaces_existing_kc_file": false,
+          "differs_from_existing_kc_file": false
+        }
+      ],
+      "source_sha": "866bdde99352804d05b158260eb30f214d090595",
+      "preserved_component_files": []
+    },
+    {
+      "repository": "praxis-ai-grid-operator",
+      "status": "imported",
+      "files": [
+        {
+          "path": "pipelineruns/praxis-ai-grid-operator/.tekton/odh-praxis-ai-grid-enrollment-pull-request.yaml",
+          "sha256": "208bfe31eb2eb390ba05d29110b74fb94391d5c20964672ed992c219a235967e",
+          "replaces_existing_kc_file": false,
+          "differs_from_existing_kc_file": false
+        },
+        {
+          "path": "pipelineruns/praxis-ai-grid-operator/.tekton/odh-praxis-ai-grid-gateway-pull-request.yaml",
+          "sha256": "ac3059f7351b9abab441836dc9d1ebf4f69cbb43d00676890bf43dd0aff4a4c5",
+          "post_import_normalization": {
+            "reason": "Inherit the Praxis gateway FIPS build argument added to the EA push parent in a0fcda001 after the verbatim import.",
+            "added_build_args": ["CARGO_FEATURES=fips,policy-jwt-fips"],
+            "sha256": "bbc6efd79591cc08a2a61c6b564c6f4e2d4dac1765584059b5532608bc769046"
+          },
+          "replaces_existing_kc_file": false,
+          "differs_from_existing_kc_file": false
+        },
+        {
+          "path": "pipelineruns/praxis-ai-grid-operator/.tekton/odh-praxis-ai-grid-operator-pull-request.yaml",
+          "sha256": "bf3d40f2155a725398679739ca68f2e5ef83c649812f27bff601292f59775b41",
+          "replaces_existing_kc_file": false,
+          "differs_from_existing_kc_file": false
+        }
+      ],
+      "source_sha": "0169f91e8c436be29095c62c663d0437aaac615f",
+      "preserved_component_files": []
+    },
+    {
+      "repository": "praxis-extproc",
+      "status": "imported",
+      "files": [
+        {
+          "path": "pipelineruns/praxis-extproc/.tekton/odh-praxis-extproc-pull-request.yaml",
+          "sha256": "b64024858b15fcb172557d3d651486012a94594d7bc1980bb1aefd0e6af7245e",
+          "replaces_existing_kc_file": false,
+          "differs_from_existing_kc_file": false
+        }
+      ],
+      "source_sha": "326688f79dbecf48e05a272c24171e21f782a40b",
+      "access": "authenticated",
+      "preserved_component_files": []
+    },
+    {
+      "repository": "ray-module-operator",
+      "status": "imported",
+      "files": [
+        {
+          "path": "pipelineruns/ray-module-operator/.tekton/odh-ray-module-operator-pull-request.yaml",
+          "sha256": "8d8975d3c51a446ba1d86cb0cfaeae585c903c725e41dd7927f9f5be52ea9330",
+          "replaces_existing_kc_file": false,
+          "differs_from_existing_kc_file": false
+        }
+      ],
+      "source_sha": "2de79dbbbbe6444b106acdf43e9e84f3a898f4dd",
+      "preserved_component_files": []
+    },
+    {
+      "repository": "rhai-db-operator",
+      "status": "imported",
+      "files": [
+        {
+          "path": "pipelineruns/rhai-db-operator/.tekton/odh-db-operator-e2e-pull-request.yaml",
+          "sha256": "cefe3dab54a254a491d501d8ae06826c0a1e013606ad3e815401ce64a4b6cfce",
+          "replaces_existing_kc_file": false,
+          "differs_from_existing_kc_file": false
+        },
+        {
+          "path": "pipelineruns/rhai-db-operator/.tekton/odh-db-operator-pull-request.yaml",
+          "sha256": "dce19469788b2897cf5c271d5fd1d29d9793555d96462f4b499df4d096b5402a",
+          "replaces_existing_kc_file": false,
+          "differs_from_existing_kc_file": false
+        }
+      ],
+      "source_sha": "951125d160b2e1f088f7248a9b3931e2c51a6573",
+      "preserved_component_files": []
+    },
+    {
+      "repository": "rhaii-cluster-validation",
+      "status": "imported",
+      "files": [
+        {
+          "path": "pipelineruns/rhaii-cluster-validation/.tekton/odh-rhaii-cluster-validator-pull-request.yaml",
+          "sha256": "7c3fea21f53413c804b71a27f0ac0b858cf665ae0c3d0eb1dd553fd97413609a",
+          "replaces_existing_kc_file": false,
+          "differs_from_existing_kc_file": false
+        },
+        {
+          "path": "pipelineruns/rhaii-cluster-validation/.tekton/odh-rhaii-validator-tools-pull-request.yaml",
+          "sha256": "820ea8d7438a6c0173c87a444f5cacc31c91626e1887d3f94601b3c990c0d204",
+          "replaces_existing_kc_file": false,
+          "differs_from_existing_kc_file": false
+        }
+      ],
+      "source_sha": "b92e1deeed3b05f834f41b683513eb808d1b803e",
+      "preserved_component_files": []
+    },
+    {
+      "repository": "rhoai-mcp",
+      "status": "imported",
+      "files": [
+        {
+          "path": "pipelineruns/rhoai-mcp/.tekton/odh-rhoai-mcp-pull-request.yaml",
+          "sha256": "0bc74a0a9ec79f36f5adcaf08acf27a14908f2626cd48072b9a8ea64ab164f0b",
+          "replaces_existing_kc_file": false,
+          "differs_from_existing_kc_file": false
+        }
+      ],
+      "source_sha": "75e784d610e6e4bd46b97799881db343cbbdfb52",
+      "preserved_component_files": []
+    },
+    {
+      "repository": "rhods-operator",
+      "status": "imported",
+      "files": [
+        {
+          "path": "pipelineruns/rhods-operator/.tekton/odh-operator-pull-request.yaml",
+          "sha256": "e75db88cdbf365686680b1bbfbe107d9b4d4b0a0f0254f1405ab33f07706fa6f",
+          "replaces_existing_kc_file": false,
+          "differs_from_existing_kc_file": false
+        }
+      ],
+      "source_sha": "05f240ea43808612a0daebf0716c72551ef8e776",
+      "preserved_component_files": []
+    },
+    {
+      "repository": "spark-operator",
+      "status": "imported",
+      "files": [
+        {
+          "path": "pipelineruns/spark-operator/.tekton/odh-profiling-gpt-6-sol-pull-request.yaml",
+          "sha256": "f39fe327d2cd1690859de827a39b96edbf793a34610a9cf210392c91e47a2dfe",
+          "replaces_existing_kc_file": false,
+          "differs_from_existing_kc_file": false
+        },
+        {
+          "path": "pipelineruns/spark-operator/.tekton/odh-spark-operator-module-pull-request.yaml",
+          "sha256": "c2fa252a7b5e1d2a90789c88476c77b0bcc767b38cbf0d0161f331818e23748c",
+          "replaces_existing_kc_file": false,
+          "differs_from_existing_kc_file": false
+        },
+        {
+          "path": "pipelineruns/spark-operator/.tekton/odh-spark-operator-pull-request.yaml",
+          "sha256": "0502a8221ce8ad0926735c8078968289136f3b956982ece55151363c59027b6b",
+          "replaces_existing_kc_file": false,
+          "differs_from_existing_kc_file": false
+        }
+      ],
+      "source_sha": "3145e811752884b885ab076c0e9a53b9acce4aec",
+      "preserved_component_files": []
+    },
+    {
+      "repository": "trainer",
+      "status": "imported",
+      "files": [
+        {
+          "path": "pipelineruns/trainer/.tekton/odh-trainer-operator-pull-request.yaml",
+          "sha256": "c2b41477f840756c3a9f26be23e311c07f43a0f22e1b14d88cd38ad9cae271b9",
+          "replaces_existing_kc_file": false,
+          "differs_from_existing_kc_file": false
+        },
+        {
+          "path": "pipelineruns/trainer/.tekton/odh-trainer-pull-request.yaml",
+          "sha256": "7db161ef3a49a4364218f2d1228070fc7e83b3c261ffe688581d3e9420223ccb",
+          "replaces_existing_kc_file": false,
+          "differs_from_existing_kc_file": false
+        }
+      ],
+      "source_sha": "954ca73557fedd751c19ae16e2b150bef8807a11",
+      "preserved_component_files": []
+    },
+    {
+      "repository": "trustyai-service",
+      "status": "imported",
+      "files": [
+        {
+          "path": "pipelineruns/trustyai-service/.tekton/odh-trustyai-service-py-pull-request.yaml",
+          "sha256": "71b07fcf01af2e77ab74d633d8934d220aedb7254b1d93e1d0b7cdc1325c9c64",
+          "replaces_existing_kc_file": false,
+          "differs_from_existing_kc_file": false
+        }
+      ],
+      "source_sha": "c1efb8f28f426373f3335f2543334df293d0c404",
+      "preserved_component_files": []
+    },
+    {
+      "repository": "trustyai-service-operator",
+      "status": "imported",
+      "files": [
+        {
+          "path": "pipelineruns/trustyai-service-operator/.tekton/odh-ta-lmes-driver-pull-request.yaml",
+          "sha256": "e76e94102e9c63b31b6638ec4a86275ea055886173449ac875a422843179895e",
+          "replaces_existing_kc_file": false,
+          "differs_from_existing_kc_file": false
+        },
+        {
+          "path": "pipelineruns/trustyai-service-operator/.tekton/odh-trustyai-module-operator-pull-request.yaml",
+          "sha256": "5356ee96cb479c91ce567636527e01d9bc5515da89bc231d4ef94c0b30a2f46c",
+          "replaces_existing_kc_file": false,
+          "differs_from_existing_kc_file": false
+        },
+        {
+          "path": "pipelineruns/trustyai-service-operator/.tekton/odh-trustyai-service-operator-pull-request.yaml",
+          "sha256": "8bd4360f275b3ac000d66ffa2d71428841d87023f44cce6b323a0c0a42797394",
+          "replaces_existing_kc_file": false,
+          "differs_from_existing_kc_file": false
+        }
+      ],
+      "source_sha": "7cffb590e20ece8441add56d4b16782b29be0e6f",
+      "preserved_component_files": []
+    },
+    {
+      "repository": "vllm-cpu",
+      "status": "imported",
+      "files": [
+        {
+          "path": "pipelineruns/vllm-cpu/.tekton/vllm-cpu-pull-request.yaml",
+          "sha256": "2e5f708bd507cfc6fb735b3f26e3ec1130fa069cc1b1d1085174fbcd9d2cae7d",
+          "replaces_existing_kc_file": false,
+          "differs_from_existing_kc_file": false
+        }
+      ],
+      "source_sha": "6db5dc6ae65baf6c5eb72ee1890a79ffa56ea40a",
+      "preserved_component_files": []
+    },
+    {
+      "repository": "workbenches",
+      "status": "imported",
+      "files": [
+        {
+          "path": "pipelineruns/workbenches/.tekton/odh-workbenches-controller-pull-request.yaml",
+          "sha256": "e3380b1788f406485083a15e02a231b0602f0db6e5bf1c69d6c3df1822579560",
+          "replaces_existing_kc_file": false,
+          "differs_from_existing_kc_file": false
+        }
+      ],
+      "source_sha": "2a6fbf184268ca562b953b2018b04edd7f351dbc",
+      "preserved_component_files": []
+    },
+    {
+      "repository": "workbenches-operator",
+      "status": "imported",
+      "files": [
+        {
+          "path": "pipelineruns/workbenches-operator/.tekton/odh-workbenches-operator-pull-request.yaml",
+          "sha256": "76ad8922bb2c3112bd500da1d0772f911be111ff3f77f0e490029f4406e0e018",
+          "replaces_existing_kc_file": false,
+          "differs_from_existing_kc_file": false
+        }
+      ],
+      "source_sha": "f447c561fbc9f5ae8345de475ebe7889a7981389",
+      "preserved_component_files": []
+    }
+  ],
+  "superseded_generated_files": [
+    "pipelineruns/kserve/.tekton/odh-kserve-autogluon-server-pull-request.yaml",
+    "pipelineruns/mlflow/.tekton/odh-mlflow-pull-request.yaml",
+    "pipelineruns/model-metadata-collection/.tekton/odh-model-metadata-collection-pull-request.yaml",
+    "pipelineruns/models-perf-benchmark-data/.tekton/odh-model-performance-data-pull-request.yaml",
+    "pipelineruns/notebooks/.tekton/odh-wb-jupyter-pytorch-llmcompressor-cuda-py312-pull-request.yaml",
+    "pipelineruns/pipelines-components/.tekton/odh-autorag-pull-request.yaml",
+    "pipelineruns/praxis-extproc/.tekton/odh-praxis-extproc-pull-request.yaml",
+    "pipelineruns/vllm-cpu/.tekton/odh-vllm-cpu-pull-request.yaml"
+  ]
+}
