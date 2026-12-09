@@ -153,6 +153,10 @@ spec:
     type: string
     default: 'true'
     description: Set to "true" to run the roxctl image scan.
+  - default: "false"
+    description: Skip checks against built image
+    name: skip-checks
+    type: string
   results:
   - description: ""
     name: IMAGE_URL
@@ -191,6 +195,8 @@ spec:
     params:
     - name: image-url
       value: $(params.output-image)
+    - name: skip-checks
+      value: $(params.skip-checks)
     taskRef:
       params:
       - name: name
