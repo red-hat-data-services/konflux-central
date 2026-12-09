@@ -155,6 +155,10 @@ spec:
     type: string
     default: 'false'
     description: When "true", omit the build history (history timestamps, layer metadata, etc.) from the resulting image.
+  - name: rhoai-version
+    type: string
+    default: ""
+    description: The version of the RHOAI
   results:
   - description: ""
     name: IMAGE_URL
@@ -178,6 +182,8 @@ spec:
     - name: additional-tags
       value:
       - $(params.additional-tags[*])
+    - name: rhoai-version
+      value: $(params.rhoai-version)
     taskRef:
       resolver: git
       params:
