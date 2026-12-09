@@ -2,7 +2,8 @@
   "release": "rhoai-3.7-ea.1",
   "kc_base_sha": "cf1a447fa5ce97b563513f3d5cca08e3a0e5bfc4",
   "normalization_base_sha": "a0fcda001b14b13df6d4fb6175255ed9b516cf24",
-  "mode": "verbatim component PR backflow; approved post-import normalizations recorded per file",
+  "refresh_base_sha": "da5a0a7a9040365c8804655ad251626274c3432f",
+  "mode": "verbatim component PR backflow; refreshed imports and approved post-import normalizations recorded per file",
   "complete": true,
   "repositories": [
     {
@@ -64,6 +65,11 @@
         {
           "path": "pipelineruns/RHOAI-Build-Config/.tekton/rhoai-fbc-fragment-pull-request.yaml",
           "sha256": "10d38d340b29f7dada2a58ec5e0917ead7137a9dc622cc3464ee5902a16fee1e",
+          "refreshed_import": {
+            "source_sha": "8e6502a22a86a8c67f9ae330bf04015db413c9ab",
+            "sha256": "a116fd2802dac4b7a2eadc0ecf3cce0bc4fa70941847fbfb911aaaf148725dab",
+            "reason": "Refresh FBC task resource overrides from the component release; regenerated child matches verbatim."
+          },
           "replaces_existing_kc_file": false,
           "differs_from_existing_kc_file": false
         }
@@ -910,6 +916,11 @@
         {
           "path": "pipelineruns/odh-dashboard/.tekton/odh-mod-arch-ai-safety-pull-request.yaml",
           "sha256": "faf794e0380746f973482655989226dc1978885cb0e5f3b39d2322e70803fb8c",
+          "refreshed_import": {
+            "source_sha": "6f5af0d2d184e782e0072f13c57c718dda63d9e3",
+            "sha256": "86ed33148cdfd94be9150d4ff96ac57d36d00bc212c854fb77fbdcd1d42ca716",
+            "reason": "Refresh AI-safety triggers and pnpm/npm/gomod/rpm prefetch from the component release; regenerated child matches verbatim without component-only timeouts."
+          },
           "replaces_existing_kc_file": false,
           "differs_from_existing_kc_file": false
         },
