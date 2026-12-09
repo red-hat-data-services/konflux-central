@@ -158,6 +158,10 @@ spec:
       type: string
       default: 'false'
       description: When "true", omit the build history (history timestamps, layer metadata, etc.) from the resulting image.
+    - default: "false"
+      description: Skip checks against built image
+      name: skip-checks
+      type: string
   results:
     - description: ""
       name: IMAGE_URL
@@ -198,6 +202,8 @@ spec:
       params:
         - name: image-url
           value: $(params.output-image)
+        - name: skip-checks
+          value: $(params.skip-checks)
       taskRef:
         params:
           - name: name
