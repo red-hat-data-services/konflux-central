@@ -42,7 +42,7 @@ jobs:
           ref: ${{ inputs.revision }}
           path: target
           persist-credentials: false
-      - name: Checkout shared generator
+      - name: Checkout shared validator
         uses: actions/checkout@v4
         with:
           repository: red-hat-data-services/devops-shared-resources
@@ -50,13 +50,15 @@ jobs:
           path: tooling
           persist-credentials: false
       - uses: astral-sh/setup-uv@v4
-      - name: Test standalone orchestration and guards
+      - name: Test validation policy and sync guards
+        env:
+          VALIDATE_TEKTON_TOOLING: ${{ github.workspace }}/tooling
         run: >-
-          uv run --with pytest --with pyyaml --with ruamel.yaml pytest -q
-          policy/script/test_regenerate_release_prs.py
+          uv run --with pytest --with pyyaml --with ruamel.yaml --with jinja2
+          --with cel-python --with requests pytest -q
+          policy/script/test_release_pr_validation.py
           policy/script/test_check_release_sync.py
-          policy/script/test_prepare_release_sync.py
-      - name: Check generation and safety
+      - name: Validate checked-in release PR pipelines
         env:
           RELEASE: ${{ inputs.release }}
           SKIP_UNMIGRATED: ${{ inputs.skip_unmigrated }}
@@ -66,17 +68,14 @@ jobs:
             echo "Release has not adopted checked-in PRs yet; skipping consistency check."
             exit 0
           fi
-          uv run policy/script/regenerate_release_prs.py \
-            --path target --tooling tooling --branch "$RELEASE" \
-            --report-dir "$RUNNER_TEMP/release-pr-reports" \
-            2>&1 | tee "$RUNNER_TEMP/release-pr-check.log"
-      - name: Upload regeneration diff and diagnostics
+          uv run tooling/scripts/validate-tekton \
+            --path target --config-dir policy/tekton-templates/release-pr \
+            --branch "$RELEASE" --no-checkout --json \
+            | tee "$RUNNER_TEMP/release-pr-validation.json"
+      - name: Upload validation diagnostics
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: release-pr-check-${{ inputs.release }}
-          path: |
-            ${{ runner.temp }}/release-pr-check.log
-            ${{ runner.temp }}/release-pr-reports/*/*/report/*.json
-            ${{ runner.temp }}/release-pr-reports/*/*/report/*.log
+          path: ${{ runner.temp }}/release-pr-validation.json
           if-no-files-found: ignore

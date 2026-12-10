@@ -1,97 +1,93 @@
 # Checked-in release PR PipelineRuns
 
-On `rhoai-3.7` and `rhoai-3.7-ea.1`, both push and PR PipelineRuns live in KC's
-`pipelineruns/<repository>/.tekton/`. Push files are authoritative for shared build
-settings; PR files are derived artifacts reviewed and merged alongside them.
-Component sync copies these files; it never generates or repairs them.
-Older releases are outside this migration. Main's cross-release PR flow is unchanged.
+On `rhoai-3.7` and `rhoai-3.7-ea.1`, push and PR PipelineRuns live in KC's
+`pipelineruns/<repository>/.tekton/`. PR files are directly maintained, reviewed
+configuration, not generated artifacts. Component sync copies checked-in files;
+it does not generate or repair them. Older releases and main's cross-release PR
+flow are outside this policy.
 
-## Regenerate before submitting a release PR
+## Validate before submitting a release PR
 
-Use current KC **main** for orchestration and `tekton-templates/release-pr`, the
-release checkout for inputs/output, and the shared `validate-tekton-dev` tooling:
+Use current KC **main** for `tekton-templates/release-pr`, the release checkout
+for the candidate files, and the shared `validate-tekton-dev` tooling:
 
 ```sh
-uv run /path/to/kc-main/script/regenerate_release_prs.py \
+uv run /path/to/devops-shared-resources/scripts/validate-tekton \
   --path /path/to/kc-release-checkout \
-  --tooling /path/to/devops-shared-resources \
-  --branch rhoai-3.7 --fix
+  --config-dir /path/to/kc-main/tekton-templates/release-pr \
+  --branch rhoai-3.7 --no-checkout --json
 ```
 
-Add `--repository kserve` to limit generation to one component. Omit `--fix` for
-a read-only consistency check: it prints a diff and exits nonzero if files are
-missing or stale. Add `--report-dir /tmp/kc-release-pr-reports` to retain staging
-and validation diagnostics, including on failure. Include regenerated files in the **same PR** as push changes.
-There is no post-merge repair window and no component checkout is needed.
-Generation does not commit, push, fetch, or publish anything.
+Add `--pipeline-dir pipelineruns/kserve` to limit validation to one component.
+The command validates the original checked-in documents without `--fix`,
+generation, temporary reconstructed children, byte comparisons, or writes.
+KC no longer provides a release PR generation command or generation policy.
 
-The command reuses `prepare_release_sync.py` and shared `validate-tekton --fix`
-in isolated staging directories. Every selected component must pass validation
-and idempotence before any output is copied into the release checkout. Push and
-other non-PR files must remain byte-for-byte unchanged. Existing checked-in PR
-filenames and comment settings are preserved; new children use policy defaults.
-Ambiguous matches, orphan PRs, unsupported settings, unsafe paths, duplicate YAML
-keys, invalid/duplicate rendered names, and incomplete coverage fail closed.
-Removing a push parent requires explicitly reviewing its orphaned PR child.
+`pull-request.yaml.j2` declares the required PR settings, including annotations,
+PR source/revision placeholders, output image/tag, expiration, notifications,
+pipeline revision, and Git authentication. Parent-dependent template expressions
+still use the matching push PipelineRun, including for expected CEL filters.
+Existing PRs without a matching parent fail validation.
 
-The `Check checked-in release PR pipelines` workflow checks release PR candidates
-against main's policy. Its implementation lives only on main in
-`.github/workflows/reusable-check-release-pr-pipelines.yml`. Release branches
-contain thin `check-release-pr-pipelines.yml` stubs that call it at `@main`,
-passing the release branch and PR head SHA (or dispatch SHA) explicitly. Policy
-and orchestration default to main; release stubs do not opt into skipping an
-unmigrated release. No secrets are inherited.
+Settings not constrained by the template are independently maintained: PR-only
+timeouts, resource overrides, and build parameters do not fail merely because
+they differ from a push file. YAML key/parameter ordering and comments are not
+byte-compared, although template-controlled string values (including CEL text)
+still must satisfy the validator. Changes to push files do not automatically
+require regenerating PR files; review related PR settings when appropriate.
 
-Main's small entry point calls the reusable workflow locally, so policy PRs on
-main test both release snapshots against the proposed implementation and policy.
-Only these main callers opt into skipping releases not yet migrated. Configure
-the resulting check as required for the rollout releases after migration; verify
-its final check-run name because the reusable job adds a level to the job name.
-The workflow is read-only and uploads its diff/log; it does not patch contributor
-branches. A policy change on main can require regeneration PRs in both releases;
-preview those changes before merging the policy. The policy is deliberately not
-pinned, so unrelated release PRs may fail until policy drift is reconciled.
+Validation checks existing PRs; it does **not** require every push PipelineRun
+to have a PR child, nor create missing children. Other PipelineRun and FIPS jobs
+remain separate checks. This workflow does not execute builds or simulate nudge
+PRs.
+
+## CI policy
+
+The `Check checked-in release PR pipelines` workflow validates release PR
+candidates using main's policy. Its implementation lives on main in
+`.github/workflows/reusable-check-release-pr-pipelines.yml`. Thin release stubs
+call it at `@main`, passing the release branch and candidate SHA explicitly.
+The workflow invokes `validate-tekton` directly and uploads its JSON diagnostics.
+It does not patch branches or inherit secrets.
+
+Main's entry point checks both release snapshots against the proposed policy.
+Only main callers can skip releases that have not adopted the release workflow
+stub; release callers never opt into that bootstrap skip. Workflow/job identities
+remain unchanged. A policy change on main can require edits to either release's
+PR files; validate both inventories before merging policy changes.
 
 ## Copy-only component sync
 
 `sync-pipelineruns.yml` copies checked-in push and PR files together. Before copying,
-its **Check for unexpected component PR pipelines before sync** step runs the
-read-only `check_release_sync.py` checks. These reject component PR filenames
-missing from KC, filename collisions, and changes to explicitly preserved
-component pipeline identities. This prevents duplicate triggers from an incomplete
-migration. The check does not generate, delete, rename, or fix files. Preserved
-pipelines use the exact branch-scoped identity rules in `ownership.yaml`.
-Unrelated component resources remain untouched.
+`script/check_release_sync.py` rejects downstream PR filenames that collide with
+KC non-PR files, unsafe filesystem entries, duplicate YAML keys, and
+multi-document PipelineRuns. It does not compare the complete contents of
+managed component files: KC remains their source of truth. The main workflow
+calls this step **Check component PR filename collisions before sync**; existing
+release workflows may retain the older step label while running main's guard.
 
-Sync's existing manual `dry_run` still skips publication, not its local sync
-commit. Use it only after reviewing the KC diff. No new publication permissions
-or automatic KC PR creation are introduced by this change.
+Downstream-only PR pipelines are deliberately allowed without an ownership
+mapping, approved filename list, or build-identity check. KC sync leaves them
+alone even if their application/component labels, build context, or image change.
+Such pipelines may trigger additional builds; validating KC's inventory does not
+validate or deduplicate them. Presence in a component repo or historical KC bot
+sync does not adopt a file into KC management.
 
-## Rollout order
+The guard never generates, adopts, deletes, renames, or repairs pipeline files.
+It does not interpret a managed-by annotation as deletion authority. Any future
+annotation-based pruning is a separate, explicitly enabled sync feature; merely
+allowing a downstream-only file does not authorize its deletion. Unrelated
+component resources remain untouched.
 
-1. Land orchestration, guard, and policy/checking support on main before release
-   sync references the new guard. Main-policy PR checks skip releases that have
-   not yet adopted the new check workflow, allowing this staged bootstrap.
-2. Backflow existing **managed** component PR PipelineRuns verbatim from each
-   matching release branch. Preserve filenames (including legacy spelling),
-   comments, and all other bytes. Review conflicts with existing KC PR files;
-   keep separately owned component pipelines outside KC under the ownership
-   policy. This is a one-time import, not ongoing bidirectional sync.
-3. Record each component source SHA, imported file hash, and unavailable input in
-   `docs/release-pr-backflow.json` on the release branch. Incomplete coverage is a
-   rollout blocker, not permission to substitute fresh generation for unreadable
-   component files. Existing audit reports are historical evidence only.
-4. Run regeneration against the imported baseline in an isolated copy. Review
-   push/template drift separately from the verbatim import; apply approved
-   normalization as a distinct change. Generate missing children only after
-   confirming that no live managed child exists. Review the resulting files
-   **together with** the copy-only sync change and consistency-check workflow.
-   Verify unchanged push files, full coverage, and a second regeneration with no
-   diff. Run local regression tests and YAML/workflow checks.
-5. Run sync dry-run for representative components on each release and inspect
-   exact diffs before authorizing normal publication.
-6. Enable the required consistency check on both release branches. Do not expand
-   to older releases without a separate migration decision.
+Sync's existing manual `dry_run` skips publication, not its local sync commit.
+No new dispatch, publication, or PR creation permissions are introduced.
+
+## Migration provenance
+
+The one-time component backflow is recorded in each release's
+`docs/release-pr-backflow.json`, including original source SHAs/hashes and explicit
+refreshes or normalizations. It is historical provenance, not ongoing
+bidirectional synchronization or a validation-time byte-equality requirement.
 
 The one-time legacy tenant cleanup remains separate; see
 [the historical audit](release-pr-sync-audit.md) and
