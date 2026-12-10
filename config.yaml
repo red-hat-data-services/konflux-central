@@ -95,6 +95,10 @@
   sync-repositories:
   - name: "red-hat-data-services/spark-operator"
 
+- renovate-config: "renovate/kserve-renovate-distribution.json"
+  sync-repositories:
+  - name: "red-hat-data-services/kserve"
+
 - renovate-config: "renovate/aipcc-base-images-renovate-distribution.json"
   sync-repositories:
   - name: "red-hat-data-services/feast"
@@ -105,7 +109,6 @@
   - name: "red-hat-data-services/NeMo-Guardrails"
   - name: "red-hat-data-services/eval-hub-contrib"
   - name: "red-hat-data-services/guardrails-detectors"
-  - name: "red-hat-data-services/kserve"
   - name: "red-hat-data-services/lm-evaluation-harness"
   - name: "red-hat-data-services/openvino_model_server"
   - name: "red-hat-data-services/rhoai-mcp"
