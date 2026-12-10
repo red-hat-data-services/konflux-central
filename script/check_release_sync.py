@@ -3,18 +3,16 @@
 # requires-python = ">=3.10"
 # dependencies = ["ruamel.yaml", "jinja2", "cel-python", "requests"]
 # ///
-"""Check for unexpected component PR pipelines before sync.
+"""Check component PR filename collisions before sync.
 
-Read-only checks reject component PR filenames missing from KC, filename
-collisions, and changes to explicitly preserved component pipeline identities.
-No generation, copying, or deletion is performed.
+Downstream-only PR pipelines are allowed without an ownership allowlist. Reject
+collisions with KC non-PR files and unsafe inputs. No generation, adoption,
+copying, or deletion is performed.
 """
 import argparse
 from pathlib import Path
 import re
 import sys
-
-from prepare_release_sync import preserved_pr_policy, pr_identity
 
 
 def check(source, target, tooling, policy, branch, repository):
@@ -33,7 +31,6 @@ def check(source, target, tooling, policy, branch, repository):
     destination = target / ".tekton"
     if not origin.is_dir() or origin.is_symlink() or destination.is_symlink():
         raise ValueError("missing or unsafe .tekton directory")
-    exclusions = preserved_pr_policy(policy, yaml, branch, repository)
     for directory in (origin, destination):
         for file in sorted(directory.iterdir()) if directory.exists() else []:
             if file.suffix not in (".yaml", ".yml"):
@@ -44,26 +41,17 @@ def check(source, target, tooling, policy, branch, repository):
             pipelines = [doc for doc in docs if isinstance(doc, dict) and doc.get("kind") == "PipelineRun"]
             if len(docs) > 1 and pipelines:
                 raise ValueError(f"multi-document PipelineRun: {file}")
-            if directory == origin and file.name in exclusions:
-                raise ValueError(f"KC file conflicts with separately managed PR: {file.name}")
             if not pipelines:
                 continue
             data = pipelines[0]
             if classify_pipeline(file.name, data, config) != "pull-request":
                 continue
-            if directory == destination:
-                if file.name in exclusions:
-                    identity = pr_identity(data)
-                    if any(identity[key] != exclusions[file.name][key] for key in identity):
-                        raise ValueError(f"preserved PR identity changed: {file.name}")
-                elif not (origin / file.name).is_file():
-                    raise ValueError(f"component PR is not tracked in KC; review migration: {file.name}")
-                else:
-                    expected = yaml.load((origin / file.name).read_text())
-                    if (not isinstance(expected, dict) or expected.get("kind") != "PipelineRun"
-                            or classify_pipeline(file.name, expected, config) != "pull-request"):
-                        raise ValueError(f"component PR collides with KC non-PR: {file.name}")
-    print("Component PR filename and preserved pipeline identity checks passed; no generation performed.")
+            if directory == destination and (origin / file.name).is_file():
+                expected = yaml.load((origin / file.name).read_text())
+                if (not isinstance(expected, dict) or expected.get("kind") != "PipelineRun"
+                        or classify_pipeline(file.name, expected, config) != "pull-request"):
+                    raise ValueError(f"component PR collides with KC non-PR: {file.name}")
+    print("Component PR collision checks passed; downstream-only PRs allowed and unchanged.")
 
 
 def main():

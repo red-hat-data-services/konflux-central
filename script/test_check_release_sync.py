@@ -1,4 +1,4 @@
-"""Read-only sync migration guard tests (no remote component access)."""
+"""Read-only sync collision and unmanaged-pipeline policy tests."""
 import importlib.util
 from pathlib import Path
 import sys
@@ -20,7 +20,6 @@ def setup(tmp_path, monkeypatch):
     config.load_config = lambda path: object()
     monkeypatch.setitem(sys.modules, "lib.tekton", tekton)
     monkeypatch.setitem(sys.modules, "lib.tekton_config", config)
-    monkeypatch.setattr(module, "preserved_pr_policy", lambda *args: {})
     source = tmp_path / "source"
     origin = source / "pipelineruns/widget/.tekton"
     target = tmp_path / "target"
@@ -45,11 +44,16 @@ def test_tracked_pr_allows_copy_without_mutation(setup):
     assert live.read_bytes() == before
 
 
-def test_untracked_pr_blocks_duplicate_trigger(setup):
-    _, target, _ = setup
-    (target / ".tekton/legacy.yaml").write_text("kind: PipelineRun\ntype: pull-request\n")
-    with pytest.raises(ValueError, match="not tracked in KC"):
-        run(setup)
+@pytest.mark.parametrize("owner", [None, "another-system", "red-hat-data-services/konflux-central"])
+def test_downstream_only_pr_is_allowed_and_never_adopted_or_deleted(setup, owner):
+    _, target, origin = setup
+    annotation = ("metadata:\n  annotations:\n    rhoai.redhat.com/managed-by: " + owner + "\n") if owner else ""
+    path = target / ".tekton/legacy.yaml"
+    path.write_text("kind: PipelineRun\ntype: pull-request\n" + annotation)
+    before = path.read_bytes()
+    run(setup)
+    assert path.read_bytes() == before
+    assert not list(origin.iterdir())
 
 
 def test_collision_with_non_pr_blocks_sync(setup):
@@ -73,10 +77,35 @@ def test_symlink_rejected(setup):
         run(setup)
 
 
-def test_preserved_identity_is_checked(setup, monkeypatch):
+def test_unmanaged_identity_can_change_without_an_allowlist(setup):
     _, target, _ = setup
-    (target / ".tekton/owned.yaml").write_text("kind: PipelineRun\ntype: pull-request\n")
-    monkeypatch.setattr(module, "preserved_pr_policy", lambda *args: {"owned.yaml": {"component": "expected"}})
-    monkeypatch.setattr(module, "pr_identity", lambda data: {"component": "changed"})
-    with pytest.raises(ValueError, match="identity changed"):
+    path = target / ".tekton/legacy.yaml"
+    for component in ["original", "changed"]:
+        content = ("kind: PipelineRun\ntype: pull-request\nmetadata:\n  labels:\n"
+                   f"    appstudio.openshift.io/component: {component}\n")
+        path.write_text(content)
+        run(setup)
+        assert path.read_text() == content
+
+
+def test_non_pipeline_filename_collision_still_blocks_sync(setup):
+    _, target, origin = setup
+    (origin / "pr.yaml").write_text("kind: ConfigMap\n")
+    (target / ".tekton/pr.yaml").write_text("kind: PipelineRun\ntype: pull-request\n")
+    with pytest.raises(ValueError, match="collides"):
+        run(setup)
+
+
+def test_multi_document_pipeline_is_rejected(setup):
+    _, target, _ = setup
+    (target / ".tekton/legacy.yaml").write_text("kind: PipelineRun\ntype: pull-request\n---\nkind: ConfigMap\n")
+    with pytest.raises(ValueError, match="multi-document"):
+        run(setup)
+
+
+def test_duplicate_yaml_keys_are_rejected(setup):
+    from ruamel.yaml.constructor import DuplicateKeyError
+    _, target, _ = setup
+    (target / ".tekton/legacy.yaml").write_text("kind: PipelineRun\nkind: ConfigMap\n")
+    with pytest.raises(DuplicateKeyError):
         run(setup)

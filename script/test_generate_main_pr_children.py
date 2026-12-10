@@ -29,11 +29,14 @@ def scenario(tmp_path, monkeypatch):
     parent["metadata"]["name"] = component + "-v3-7-ea-1-on-push"
     parents = {f"pipelineruns/notebooks/.tekton/{component}-v3-7-ea-1-push.yaml": parent}
 
+    real_run = subprocess.run
+
     def run(command, **kwargs):
         from io import StringIO
-        if command[1] == "ls-tree":
+        if command[:2] == ["git", "ls-tree"]:
             return subprocess.CompletedProcess(command, 0, "\n".join(parents), "")
-        assert command[1] == "show"
+        if command[:2] != ["git", "show"]:
+            return real_run(command, **kwargs)
         output = StringIO()
         yaml.dump(parents[command[2].split(":", 1)[1]], output)
         return subprocess.CompletedProcess(command, 0, output.getvalue(), "")
@@ -42,6 +45,21 @@ def scenario(tmp_path, monkeypatch):
     def generate(policy=ROOT / "tekton-templates/main-pr"):
         return module.generate(tmp_path, Path(tooling), policy)
     return tmp_path, yaml, parent, parents, generate
+
+
+def test_main_creation_does_not_require_a_release_policy(scenario, tmp_path):
+    root, yaml, parent, parents, generate = scenario
+    policy = tmp_path / "independent-policy/main-pr"
+    shutil.copytree(ROOT / "tekton-templates/main-pr", policy)
+    assert not (policy.parent / "release-pr").exists()
+    before = {path.relative_to(policy): path.read_bytes()
+              for path in policy.rglob("*") if path.is_file()}
+    [created] = generate(policy)
+    assert created.is_file()
+    assert generate(policy) == []
+    assert {path.relative_to(policy): path.read_bytes()
+            for path in policy.rglob("*") if path.is_file()} == before
+    assert not (policy.parent / "release-pr").exists()
 
 
 def test_generated_child_gets_central_policy_before_publication(scenario):
@@ -200,7 +218,6 @@ def test_invalid_creation_policy_fails_before_writes(scenario, tmp_path, content
     root, yaml, parent, parents, generate = scenario
     policy = tmp_path / "policy/main-pr"
     shutil.copytree(ROOT / "tekton-templates/main-pr", policy)
-    shutil.copytree(ROOT / "tekton-templates/release-pr", policy.parent / "release-pr")
     (policy / "generation.yaml").write_text(content)
     with pytest.raises(ValueError):
         generate(policy)
@@ -211,7 +228,6 @@ def test_missing_creation_policy_fails_closed(scenario, tmp_path):
     root, yaml, parent, parents, generate = scenario
     policy = tmp_path / "policy/main-pr"
     shutil.copytree(ROOT / "tekton-templates/main-pr", policy)
-    shutil.copytree(ROOT / "tekton-templates/release-pr", policy.parent / "release-pr")
     (policy / "generation.yaml").unlink()
     with pytest.raises(FileNotFoundError):
         generate(policy)
