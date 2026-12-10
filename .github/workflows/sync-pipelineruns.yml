@@ -107,7 +107,8 @@ jobs:
       - name: Checkout code - ${{ github.ref_name }}
         uses: actions/checkout@v3
         with:
-          ref: ${{ github.ref_name }}
+          ref: ${{ github.sha }}
+          fetch-depth: 0
 
       - name: Checkout code - main
         uses: actions/checkout@v3
@@ -125,87 +126,18 @@ jobs:
         with:
           python-version: '3.12'
 
-      - uses: dorny/paths-filter@v3
-        if: github.event_name == 'push'
-        id: filter
-        with:
-          # Enable listing of files matching each filter.
-          # Paths to files will be available in `${FILTER_NAME}_files` output variable.
-          # Paths will be escaped and space-delimited.
-          # Output is usable as command-line argument list in Linux shell
-          list-files: shell
-          # Detect changes against the most recent commit on the same branch before the push
-          base: ${{ github.ref }}
-          # Only filters added or modified files.
-          filters: |
-            pipelineruns:
-              - added|modified: 'pipelineruns/**/.tekton/*.yaml'
-              - added|modified: 'pipelineruns/**/.tekton/*.yml'
-            readme:
-              - modified: 'pipelineruns/README.md.in'
-
-
-      - name: Generate ${{ env.SYNC_CONFIG_FILE }}
-        run: |
-          if [[ "${{ github.event_name  }}" == "workflow_dispatch" || "${{ steps.filter.outputs.readme }}" == "true" ]]; then
-            # Install Dependencies
-            python -m pip install --upgrade pip
-            pip install ruyaml
-
-            # copy script to root and remove main clone
-            cp main/script/generate_pipelinerun_sync_config.py generate_pipelinerun_sync_config.py
-            rm -rf main
-            ls -lart
-
-            python generate_pipelinerun_sync_config.py --pipelinerun-dir "${{ env.PIPELINERUNS_DIR }}" --output ${{ env.SYNC_CONFIG_FILE }} --github-org ${{ env.GITHUB_ORG }}
-
-          else
-
-            echo "${{ steps.filter.outputs.pipelineruns_files }}"
-
-            files="${{ steps.filter.outputs.pipelineruns_files }}"
-            seen=""
-
-            for path in $files; do
-              # Extract the repository name from the path
-              repo=$(cut -d'/' -f2 <<< "$path")
-
-              # If this repository hasn't been seen before, add it to the YAML output
-              if [[ ! " $seen " =~ " $repo " ]]; then
-                echo "  - repo: red-hat-data-services/$repo" >> ${{ env.SYNC_CONFIG_FILE }}
-                seen+=" $repo"
-              fi
-            done
-            
-          fi
-
-
-          cat ${{ env.SYNC_CONFIG_FILE }}
-
-      - name: Generate Matrix Config
+      - name: Generate sync matrix
         id: matrix
+        env:
+          BEFORE: ${{ github.event.before }}
+          SELECTED_REPOSITORY: ${{ github.event.inputs.repository || 'all' }}
         run: |
-          config=$(yq -o json ${{ env.SYNC_CONFIG_FILE }} | jq -c '.')
-
-          if ([[ "${{ github.event_name  }}" == "workflow_dispatch" ]] && [[ "${{ github.event.inputs.repository }}" != "all" ]])
-          then
-            config=$(echo $config | jq -c 'map(select(.["repo"] == "${{ env.GITHUB_ORG }}/${{ github.event.inputs.repository }}"))')
-          fi
-
-          echo "config=${config}"
-          length=$(echo $config | jq '. | length')
-          echo "$length repo(s) will be syned by this workflow"
-          if [[ $length -eq 0 ]]
-          then 
-            echo "No valid repos available for the sync"
-            exit 1
-          fi
-
-          echo "$config" | jq .
-          echo "config=$config" >> $GITHUB_OUTPUT
+          config=$(python main/script/pipelinerun_sync_matrix.py --source . --before "$BEFORE" --repository "$SELECTED_REPOSITORY")
+          echo "config=$config" >> "$GITHUB_OUTPUT"
 
   sync:
     needs: [setup]
+    if: needs.setup.outputs.matrix != '[]'
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -233,7 +165,7 @@ jobs:
       - name: Checkout ${{ github.repository }}
         uses: actions/checkout@v3
         with:
-          ref: ${{ github.ref_name }}
+          ref: ${{ github.sha }}
           path: source
 
       - name: Checkout ${{ matrix.config.repo }}
@@ -245,7 +177,6 @@ jobs:
           path: target
 
       - name: Checkout release PR policy and orchestration
-        if: startsWith(github.ref_name, 'rhoai-')
         uses: actions/checkout@v4
         with:
           ref: main
@@ -262,7 +193,6 @@ jobs:
           persist-credentials: false
 
       - name: Install uv
-        if: startsWith(github.ref_name, 'rhoai-')
         uses: astral-sh/setup-uv@v4
 
       - name: Check component PR filename collisions before sync
@@ -293,7 +223,8 @@ jobs:
 
           envsubst < source/${{ env.PIPELINERUNS_DIR }}/README.md.in > source/${{ env.PIPELINERUNS_DIR }}/README.md 
           [ -d target/.tekton ] || mkdir -p target/.tekton
-          cp -rf "source/${{ env.PIPELINERUNS_DIR }}/${repo_name}/.tekton/"* "target/.tekton"
+          uv run policy/script/sync_pipelineruns.py --source source --target target \
+            --repository "$repo_name" --branch "$branch" --policy policy/tekton-templates/release-pr
           cp "source/${{ env.PIPELINERUNS_DIR }}/README.md" "target/.tekton/README.md"
 
       - name: Commit Changes

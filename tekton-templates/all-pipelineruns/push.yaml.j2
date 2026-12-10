@@ -20,5 +20,6 @@ spec:
 # Push-only desired CEL routing; preserve all existing trigger conditions.
 metadata:
   annotations:
+    rhoai.redhat.com/managed-by: "{{ 'red-hat-data-services/konflux-central' if branch == 'main' else metadata.get('annotations', {}).get('rhoai.redhat.com/managed-by', ABSENT) }}"
     pipelinesascode.tekton.dev/on-cel-expression: |-
       {{ (annotations.get('pipelinesascode.tekton.dev/on-cel-expression') or fail('push routing requires an existing on-cel-expression')) | ensure_cel_selectors({'konflux_cluster': 'stone-prod-p02'}) }}

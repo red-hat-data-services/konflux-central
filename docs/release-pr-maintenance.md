@@ -56,31 +56,75 @@ stub; release callers never opt into that bootstrap skip. Workflow/job identitie
 remain unchanged. A policy change on main can require edits to either release's
 PR files; validate both inventories before merging policy changes.
 
-## Copy-only component sync
+## Explicit ownership annotation and sync
 
-`sync-pipelineruns.yml` copies checked-in push and PR files together. Before copying,
-`script/check_release_sync.py` rejects downstream PR filenames that collide with
-KC non-PR files, unsafe filesystem entries, duplicate YAML keys, and
-multi-document PipelineRuns. It does not compare the complete contents of
-managed component files: KC remains their source of truth. The main workflow
-calls this step **Check component PR filename collisions before sync**; existing
-release workflows may retain the older step label while running main's guard.
+KC-managed PipelineRuns carry this exact annotation in the checked-in KC YAML:
 
-Downstream-only PR pipelines are deliberately allowed without an ownership
-mapping, approved filename list, or build-identity check. KC sync leaves them
-alone even if their application/component labels, build context, or image change.
-Such pipelines may trigger additional builds; validating KC's inventory does not
-validate or deduplicate them. Presence in a component repo or historical KC bot
-sync does not adopt a file into KC management.
+```yaml
+metadata:
+  annotations:
+    rhoai.redhat.com/managed-by: red-hat-data-services/konflux-central
+```
 
-The guard never generates, adopts, deletes, renames, or repairs pipeline files.
-It does not interpret a managed-by annotation as deletion authority. Any future
-annotation-based pruning is a separate, explicitly enabled sync feature; merely
-allowing a downstream-only file does not authorize its deletion. Unrelated
-component resources remain untouched.
+Only this exact key/value authorizes pruning. The standard component and
+application labels do not confer ownership. Missing annotations, different
+repository slugs, and non-PipelineRun resources are not pruned. Application or
+component-group model changes therefore do not affect KC ownership.
 
-Sync's existing manual `dry_run` skips publication, not its local sync commit.
-No new dispatch, publication, or PR creation permissions are introduced.
+`sync_pipelineruns.py` removes downstream annotated PipelineRuns whose filenames
+are absent from KC, then copies the current KC YAML files. Renames remove the
+old annotated name and copy the new one in the same sync commit. Manual retries
+need neither Git-history ownership evidence nor a manifest. Copying KC files
+still updates matching filenames as before.
+
+Downstream-only PR pipelines are deliberately allowed without an ownership map
+or identity allowlist. Absence from KC does not adopt a file. The read-only
+`check_release_sync.py` retains same-filename PR-versus-KC-non-PR collision checks
+and rejects unsafe/malformed inputs. Pruning decisions belong to the sync
+planner alone, not to the collision guard.
+
+### Branch pruning opt-in
+
+The shared policy `tekton-templates/release-pr/sync-policy.yaml` on main contains
+`prune_enabled_branches`. Initially only `main` is listed; EA1, GA, and all other
+release branches remain copy-only, even when annotated files are present.
+Missing policy means no pruning. Invalid policy (including wildcard branch
+patterns) fails before modifying files. The planner enforces exact branch
+membership inside the script, rather than relying on a workflow condition.
+Enabling EA1 later requires an explicit policy update after adoption is verified.
+
+### Adoption before pruning
+
+1. Land the helpers, guard, templates, and annotated main PipelineRuns on main.
+2. Land the release workflow and annotated release PipelineRuns.
+3. Sync all intended repositories to distribute the annotation. Preserve
+   filenames during adoption; an old filename cannot be pruned until its
+   downstream copy has the ownership annotation.
+4. After confirming adoption, rely on subsequent syncs to propagate deletions
+   and renames. Removing or renaming a file before adoption can leave an
+   unannotated downstream orphan.
+
+No fallback to component-label ownership is used during adoption. Existing
+unannotated stale files (including the early-gate, E2E, and upstream pipelines
+found in the broad-label audit) remain untouched. Historical leftovers require
+a separately reviewed cleanup or explicit adoption.
+
+Manual `all` discovers repositories currently present in KC. If a repository's
+KC directory is entirely removed, a push still schedules it from the deletion
+diff; manual retries must select that repository explicitly.
+
+Push matrix selection uses `git diff --no-renames` across the whole push, so both
+sides of renames and deletion-only repositories are included. Empty change sets
+skip sync. Cross-repository moves publish independently, not atomically. Git
+history is used only to select affected repositories.
+
+Sync's existing manual `dry_run` still skips publication, not its local sync
+commit. Use it only after reviewing the KC diff. No new publication permissions
+or automatic KC PR creation are introduced by this change.
+
+Template enforcement of the annotation is initially main-only; other branches
+preserve their existing annotation value or its absence. Updating main's policy
+therefore does not require older releases to adopt the marker.
 
 ## Migration provenance
 

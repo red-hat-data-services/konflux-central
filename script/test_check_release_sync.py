@@ -109,3 +109,26 @@ def test_duplicate_yaml_keys_are_rejected(setup):
     (target / ".tekton/legacy.yaml").write_text("kind: PipelineRun\nkind: ConfigMap\n")
     with pytest.raises(DuplicateKeyError):
         run(setup)
+
+
+def test_removed_source_directory_allows_read_only_guard(setup):
+    _, target, origin = setup
+    origin.rmdir()
+    origin.parent.rmdir()
+    path = target / ".tekton/old.yaml"
+    content = "kind: PipelineRun\ntype: pull-request\n"
+    path.write_text(content)
+    run(setup)
+    assert path.read_text() == content
+
+
+def test_source_repository_symlink_is_rejected(setup, tmp_path):
+    _, _, origin = setup
+    repository = origin.parent
+    origin.rmdir()
+    repository.rmdir()
+    outside = tmp_path / "outside"
+    (outside / ".tekton").mkdir(parents=True)
+    repository.symlink_to(outside, target_is_directory=True)
+    with pytest.raises(ValueError, match="unsafe"):
+        run(setup)
