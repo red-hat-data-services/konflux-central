@@ -29,8 +29,11 @@ def check(source, target, tooling, policy, branch, repository):
     yaml = YAML(typ="safe")
     origin = source / "pipelineruns" / repository / ".tekton"
     destination = target / ".tekton"
-    if not origin.is_dir() or origin.is_symlink() or destination.is_symlink():
-        raise ValueError("missing or unsafe .tekton directory")
+    for directory in (source / "pipelineruns", origin.parent, origin, destination):
+        if directory.is_symlink() or (directory.exists() and not directory.is_dir()):
+            raise ValueError("missing or unsafe .tekton directory")
+    if not (source / "pipelineruns").is_dir():
+        raise ValueError("missing KC pipelineruns directory")
     for directory in (origin, destination):
         for file in sorted(directory.iterdir()) if directory.exists() else []:
             if file.suffix not in (".yaml", ".yml"):

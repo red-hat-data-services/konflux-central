@@ -4,6 +4,7 @@ metadata:
   # 63 characters minus '-on-pull-request-' (17) and a ten-digit PR number.
   name: "{{ (metadata.name.split('-on-pull-request')[0] | shorten_name(36)) ~ '-on-pull-request-' ~ '{{pull_request_number}}' }}"
   annotations:
+    rhoai.redhat.com/managed-by: "{{ 'red-hat-data-services/konflux-central' if branch == 'main' else metadata.get('annotations', {}).get('rhoai.redhat.com/managed-by', ABSENT) }}"
     build.appstudio.openshift.io/repo: "{{ _parent? }}"
     build.appstudio.redhat.com/commit_sha: "{{ '{{revision}}' }}"
     build.appstudio.redhat.com/target_branch: "{{ '{{target_branch}}' }}"
