@@ -36,6 +36,22 @@ spec:
     value: adapters/promptfoo
   - name: hermetic
     value: true
+  - name: prefetch-input
+    value: |
+      [
+      {
+        "type": "pip",
+        "path": "adapters/promptfoo",
+        "requirements_files": ["requirements-rhoai.txt"],
+        "binary": {
+          "arch": "x86_64,aarch64"
+        }
+      },
+      {
+        "type": "npm",
+        "path": "adapters/promptfoo/prefetch-input/promptfoo-cli"
+      }
+      ]
   - name: rhoai-version
     value: "3.7.0"
 
