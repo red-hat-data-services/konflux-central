@@ -19,6 +19,9 @@ metadata:
   name: odh-spark-operator-on-pull-request-{{pull_request_number}}
   namespace: rhoai-tenant
 spec:
+  timeouts:
+    pipeline: 8h
+    task: 4h
   params:
   - name: git-url
     value: '{{source_url}}'
@@ -88,8 +91,6 @@ spec:
     podTemplate:
       imagePullSecrets:
       - name: redhat-appstudio-staginguser-pull-secret
-  timeouts:
-    pipeline: 8h
   workspaces:
   - name: git-auth
     secret:
