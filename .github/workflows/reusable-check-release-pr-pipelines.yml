@@ -50,12 +50,14 @@ jobs:
           path: tooling
           persist-credentials: false
       - uses: astral-sh/setup-uv@v4
-      - name: Test validation policy and sync guards
+      - name: Test PR policies and sync guards
         env:
           VALIDATE_TEKTON_TOOLING: ${{ github.workspace }}/tooling
+          ENFORCEMENT_TEST_TOOLING: ${{ github.workspace }}/tooling
         run: >-
           uv run --with pytest --with pyyaml --with ruamel.yaml --with jinja2
           --with cel-python --with requests pytest -q
+          policy/script/test_generate_main_pr_children.py
           policy/script/test_release_pr_validation.py
           policy/script/test_check_release_sync.py
       - name: Validate checked-in release PR pipelines

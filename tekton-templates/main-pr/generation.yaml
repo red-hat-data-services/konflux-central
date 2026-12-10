@@ -1,4 +1,4 @@
-# Main PR creation policy only. Release-branch generation is unaffected.
+# Main PR creation policy only. Release PR validation is configured separately.
 # Keys are exact pipelineruns/<repository> directory names, not globs.
 # Existing PR files and all push files are preserved; this is not cleanup policy.
 excluded_repositories:
