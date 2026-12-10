@@ -69,7 +69,6 @@
   "pip_requirements": {
     // Older product images use PyPI requirements without a pip-compile header.
     // 2.25 installs requirements-downstream.txt, which includes requirements.txt.
-    // 3.4 installs requirements.txt directly.
     // These are direct pin updates; a later Poetry export must retain the fixes.
     "includePaths": [
       "jobs/async-upload/requirements.txt",
@@ -102,14 +101,8 @@
       },
       {
         // Security rules can force enabled=true, so also deny all versions on
-        // every branch outside the two legacy PyPI branches.
-        "matchJsonata": ["baseBranch != 'rhoai-2.25' and baseBranch != 'rhoai-3.4'"],
-        "enabled": false,
-        "allowedVersions": "!/.*/"
-      },
-      {
-        "matchJsonata": ["baseBranch = 'rhoai-3.4'"],
-        "matchFileNames": ["jobs/async-upload/requirements-downstream.txt"],
+        // every branch other than the legacy PyPI branch (rhoai-2.25).
+        "matchJsonata": ["baseBranch != 'rhoai-2.25'"],
         "enabled": false,
         "allowedVersions": "!/.*/"
       }
@@ -145,7 +138,7 @@
         // branches' KServe dependencies cannot compile against. Remove after
         // upgrading KServe to a compatible, downloadable release (kserve#6305).
         // ignoreDeps survives the OSV rules that override enabled/allowedVersions.
-        "matchBaseBranches": ["rhoai-3.4", "rhoai-3.5", "rhoai-3.6"],
+        "matchBaseBranches": ["rhoai-3.5", "rhoai-3.6"],
         "matchFileNames": ["cmd/controller/go.mod", "pkg/inferenceservice-controller/go.mod"],
         "ignoreDeps": [
           "github.com/kedacore/keda/v2",

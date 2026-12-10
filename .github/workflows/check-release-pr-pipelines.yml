@@ -1,0 +1,24 @@
+name: Check checked-in release PR pipelines
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    if: github.event_name == 'pull_request' || github.ref_name == 'main'
+    strategy:
+      fail-fast: false
+      matrix:
+        branch: [rhoai-3.7, rhoai-3.7-ea.1]
+    # A local call tests proposed reusable-workflow changes in main PRs.
+    uses: ./.github/workflows/reusable-check-release-pr-pipelines.yml
+    with:
+      release: ${{ matrix.branch }}
+      revision: ${{ matrix.branch }}
+      policy_revision: ${{ github.event.pull_request.head.sha || github.sha }}
+      skip_unmigrated: true

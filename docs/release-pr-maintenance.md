@@ -1,118 +1,98 @@
-# Release push → PR generation during component sync
+# Checked-in release PR PipelineRuns
 
-Release PR PipelineRuns are derived during **Sync Pipelineruns**. They do not
-need to exist in KC release branches, and no separate KC maintenance PR is
-created. Main's existing PipelineRun copy behavior is unchanged.
+On `rhoai-3.7` and `rhoai-3.7-ea.1`, both push and PR PipelineRuns live in KC's
+`pipelineruns/<repository>/.tekton/`. Push files are authoritative for shared build
+settings; PR files are derived artifacts reviewed and merged alongside them.
+Component sync copies these files; it never generates or repairs them.
+Older releases are outside this migration. Main's cross-release PR flow is unchanged.
 
-## Ownership and execution
+## Regenerate before submitting a release PR
 
-- KC release branch: authoritative push build configuration.
-- KC main: `script/prepare_release_sync.py` and `tekton-templates/release-pr` policy.
-- Shared-resources `validate-tekton-dev`: the reviewed `validate-tekton` tooling.
-  Shared PR #41 must land there before enabling generation; the current branch
-  without that integration does not provide generated-child support.
-- Component's matching release branch: push files plus generated PR files,
-  distributed together by the existing sync commit/push step.
-
-The sync matrix job checks out these sources separately. Before its existing
-commit step, it stages the component's KC YAML files in an isolated directory,
-then seeds PR filenames/comment settings from the component's current `.tekton`.
-KC push files remain authoritative; component push edits are not inherited.
-
-The preparation script runs the actual shared validator with `--fix`, then
-without `--fix` to validate files read from disk, then `--fix` again to prove
-idempotence. Only after all checks succeed are staged YAML files copied into
-the component checkout. The existing commit step commits push and PR changes
-together. Existing manual `dry_run` behavior still skips the push and shows the
-staged Git diff; it does not prevent local preparation or the local sync commit.
-
-The PR template preserves release component/application labels and push build
-settings. It overrides PR source/revision, ephemeral output tags, expiry,
-notification/authentication policy, pipeline revision, and release-scoped CEL.
-Additional delivery tags/labels are removed. Build configuration is never
-borrowed from main.
-
-## Safety and reports
-
-Generation failures stop the job before committing or pushing. Preparation
-never commits, pushes, fetches, or deletes component files itself.
-
-- Non-PR input files must remain byte-for-byte unchanged during generation.
-- Missing, ambiguous, or duplicate parent/child matches fail closed.
-- Unclassified orphan PRs block rollout pending migration review; they are not deleted.
-- Explicitly separately managed downstream E2E/legacy CI files are preserved without
-  modification under `tekton-templates/release-pr/ownership.yaml`. Exceptions are
-  scoped to the audited branches and require exact application, component,
-  pipeline URL, image repository, Dockerfile, and build-context identities.
-  Reviewed release-specific identity differences use `by_branch`; unknown keys,
-  stale identities, and collisions with generated/source files fail closed.
-  Ownership exceptions are listed in `ownership.json` and the final report.
-  They establish who manages a file, not that its existing CI definition is valid.
-- Unsafe paths, symlinks, unsupported parent settings, and duplicate YAML keys
-  are rejected rather than silently repaired.
-- PR names must satisfy the Tekton 63-character constraint after substituting
-  a ten-digit PR number, with unique names within each component. The template
-  reserves 36 characters for the component-derived prefix, 17 for
-  `-on-pull-request-`, and 10 for the number. Prefixes that already fit remain
-  unchanged; longer prefixes become a readable prefix plus `-` and eight
-  lowercase SHA-256 hex characters of the original full prefix. Only
-  `metadata.name` changes: filenames, component/application labels, images, and
-  triggers remain unchanged. Exact component-label matching keeps shortened
-  names associated with their original parent on subsequent runs. Name checks
-  verify the expected hash from the full component identity or a supported
-  alias, rather than accepting arbitrary hash-looking names.
-- Repositories without push or PR pipelines are reported separately as
-  `no-push-pipelines`, not counted as successfully generated builds.
-
-Fix, validation, idempotence, and preparation reports are uploaded per matrix
-job. Temporary staging trees are not included in uploaded reports. Existing
-component files outside the synchronized YAML set are left intact.
-
-Valid non-PipelineRun multi-document resource streams are read strictly and
-preserved byte-for-byte. Streams containing a PipelineRun are unsupported and
-fail closed, as do duplicate keys or malformed trailing documents. Legacy PR
-names containing the exact `-{{target_branch}}` release suffix are recognized
-without stripping arbitrary placeholders or relaxing duplicate-match checks.
-
-Definitions explicitly targeting `open-data-hub-tenant` are being removed via
-separate, one-time component cleanup PRs, not preserved or deleted by sync.
-See the [pinned audit results](release-pr-sync-audit.md). One-time cleanup is
-tracked separately in [RHAI-19583](https://redhat.atlassian.net/browse/RHAI-19583).
-RHOAI 3.6 cleanup is not GA-gated.
-Candidate audit success does not certify unchanged live component branches.
-
-## Rollout prerequisites
-
-1. Land shared validator support (shared PR #41) on `validate-tekton-dev` first.
-   The shared checkout follows that branch; KC policy/orchestration stays on main.
-2. Land policy/orchestration on KC main.
-3. Validate all managed component repositories for each target release using
-   sparse `.tekton` checkouts and isolated KC release snapshots.
-4. Resolve every failed repository, including migration decisions for unmatched
-   component PR files, before enabling publication for that release.
-5. Propagate the updated sync workflow to the target KC release branches;
-   updating main alone does not update their existing workflows.
-6. Run the existing sync manually with `dry_run: true` and inspect diffs/reports
-   before allowing its normal component pushes.
-
-No live sync or builds are needed for the local generation audit. Local audit
-runs must not commit or push component changes. Preserve repository/branch
-inventory, source revisions, sparse-checkout errors, generation errors, and
-per-repository output reports; missing coverage must not be reported as success.
-
-## Local preparation
-
-With an existing environment containing the shared validator dependencies:
+Use current KC **main** for orchestration and `tekton-templates/release-pr`, the
+release checkout for inputs/output, and the shared `validate-tekton-dev` tooling:
 
 ```sh
-uv run script/prepare_release_sync.py \
-  --source /path/to/kc-release-checkout \
-  --target /path/to/component-release-checkout \
+uv run /path/to/kc-main/script/regenerate_release_prs.py \
+  --path /path/to/kc-release-checkout \
   --tooling /path/to/devops-shared-resources \
-  --policy tekton-templates/release-pr \
-  --branch rhoai-3.6 --repository kserve \
-  --report /tmp/kserve-release-pr-report
+  --branch rhoai-3.7 --fix
 ```
 
-This writes only generated staging/report files and, on successful validation,
-the target checkout's `.tekton` YAML files. It does not publish anything.
+Add `--repository kserve` to limit generation to one component. Omit `--fix` for
+a read-only consistency check: it prints a diff and exits nonzero if files are
+missing or stale. Add `--report-dir /tmp/kc-release-pr-reports` to retain staging
+and validation diagnostics, including on failure. Include regenerated files in the **same PR** as push changes.
+There is no post-merge repair window and no component checkout is needed.
+Generation does not commit, push, fetch, or publish anything.
+
+The command reuses `prepare_release_sync.py` and shared `validate-tekton --fix`
+in isolated staging directories. Every selected component must pass validation
+and idempotence before any output is copied into the release checkout. Push and
+other non-PR files must remain byte-for-byte unchanged. Existing checked-in PR
+filenames and comment settings are preserved; new children use policy defaults.
+Ambiguous matches, orphan PRs, unsupported settings, unsafe paths, duplicate YAML
+keys, invalid/duplicate rendered names, and incomplete coverage fail closed.
+Removing a push parent requires explicitly reviewing its orphaned PR child.
+
+The `Check checked-in release PR pipelines` workflow checks release PR candidates
+against main's policy. Its implementation lives only on main in
+`.github/workflows/reusable-check-release-pr-pipelines.yml`. Release branches
+contain thin `check-release-pr-pipelines.yml` stubs that call it at `@main`,
+passing the release branch and PR head SHA (or dispatch SHA) explicitly. Policy
+and orchestration default to main; release stubs do not opt into skipping an
+unmigrated release. No secrets are inherited.
+
+Main's small entry point calls the reusable workflow locally, so policy PRs on
+main test both release snapshots against the proposed implementation and policy.
+Only these main callers opt into skipping releases not yet migrated. Configure
+the resulting check as required for the rollout releases after migration; verify
+its final check-run name because the reusable job adds a level to the job name.
+The workflow is read-only and uploads its diff/log; it does not patch contributor
+branches. A policy change on main can require regeneration PRs in both releases;
+preview those changes before merging the policy. The policy is deliberately not
+pinned, so unrelated release PRs may fail until policy drift is reconciled.
+
+## Copy-only component sync
+
+`sync-pipelineruns.yml` copies checked-in push and PR files together. Before copying,
+its **Check for unexpected component PR pipelines before sync** step runs the
+read-only `check_release_sync.py` checks. These reject component PR filenames
+missing from KC, filename collisions, and changes to explicitly preserved
+component pipeline identities. This prevents duplicate triggers from an incomplete
+migration. The check does not generate, delete, rename, or fix files. Preserved
+pipelines use the exact branch-scoped identity rules in `ownership.yaml`.
+Unrelated component resources remain untouched.
+
+Sync's existing manual `dry_run` still skips publication, not its local sync
+commit. Use it only after reviewing the KC diff. No new publication permissions
+or automatic KC PR creation are introduced by this change.
+
+## Rollout order
+
+1. Land orchestration, guard, and policy/checking support on main before release
+   sync references the new guard. Main-policy PR checks skip releases that have
+   not yet adopted the new check workflow, allowing this staged bootstrap.
+2. Backflow existing **managed** component PR PipelineRuns verbatim from each
+   matching release branch. Preserve filenames (including legacy spelling),
+   comments, and all other bytes. Review conflicts with existing KC PR files;
+   keep separately owned component pipelines outside KC under the ownership
+   policy. This is a one-time import, not ongoing bidirectional sync.
+3. Record each component source SHA, imported file hash, and unavailable input in
+   `docs/release-pr-backflow.json` on the release branch. Incomplete coverage is a
+   rollout blocker, not permission to substitute fresh generation for unreadable
+   component files. Existing audit reports are historical evidence only.
+4. Run regeneration against the imported baseline in an isolated copy. Review
+   push/template drift separately from the verbatim import; apply approved
+   normalization as a distinct change. Generate missing children only after
+   confirming that no live managed child exists. Review the resulting files
+   **together with** the copy-only sync change and consistency-check workflow.
+   Verify unchanged push files, full coverage, and a second regeneration with no
+   diff. Run local regression tests and YAML/workflow checks.
+5. Run sync dry-run for representative components on each release and inspect
+   exact diffs before authorizing normal publication.
+6. Enable the required consistency check on both release branches. Do not expand
+   to older releases without a separate migration decision.
+
+The one-time legacy tenant cleanup remains separate; see
+[the historical audit](release-pr-sync-audit.md) and
+[RHAI-19583](https://redhat.atlassian.net/browse/RHAI-19583).

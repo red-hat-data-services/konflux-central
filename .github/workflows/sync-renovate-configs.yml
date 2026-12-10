@@ -18,6 +18,7 @@ on:
           - custom-renovate-distribution.json
           - model-registry-renovate-distribution.json
           - kserve-renovate-distribution.json
+          - spark-operator-renovate-distribution.json
           - garak-renovate.json
 
 jobs:

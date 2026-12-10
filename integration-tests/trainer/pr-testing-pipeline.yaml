@@ -15,8 +15,8 @@ spec:
   pipelineSpec:
     description: |
       An integration test which provisions an ephemeral Hypershift cluster, deploys the Kubeflow
-      Trainer from a Konflux snapshot and runs the upstream Trainer e2e and selected
-      distributed-workloads smoke tests against it.
+      Trainer from a Konflux snapshot and runs the upstream Trainer e2e tests and the in-repo
+      tiered Trainer e2e suites against it.
     params:
       - description: Snapshot of the application
         name: SNAPSHOT
@@ -382,7 +382,6 @@ spec:
                   JUNIT_REPORT="${ARTIFACT_DIR}/junit.xml" \
                   TEST_IMAGES="${TEST_IMAGES}" \
                   TEST_IMAGE_ENVS_FILE="$(pwd)/odh_utils/tests/test-images.downstream.env" \
-                  DW_SOURCE_URL="https://github.com/red-hat-data-services/distributed-workloads.git" \
                   APPLICATIONS_NAMESPACE="redhat-ods-applications" \
                   || TESTS_PASSED=false
                 # Keep the pipeline contract explicit: the target must always publish JUnit.

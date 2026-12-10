@@ -16,11 +16,10 @@ spec:
     description: |
       An upgrade integration test which provisions an ephemeral Hypershift cluster, deploys the
       current Lake version (the images released for the pull request's target rhoai-X.Y
-      branch) of Trainer through the trainer-operator, runs the pre-upgrade
-      distributed-workloads Trainer suite, upgrades to the Stream version from a Konflux
-      snapshot, and runs the post-upgrade suite. The deployment and test logic lives in the
-      test-upgrade-pre-rhai and test-upgrade-post-rhai targets of Makefile.rhai in the
-      trainer repository.
+      branch) of Trainer through the trainer-operator, runs the pre-upgrade Trainer e2e
+      suite, upgrades to the Stream version from a Konflux snapshot, and runs the post-upgrade
+      suite. The deployment and test logic lives in the test-upgrade-pre-rhai and
+      test-upgrade-post-rhai targets of Makefile.rhai in the trainer repository.
     params:
       - description: Snapshot of the application
         name: SNAPSHOT
@@ -409,11 +408,6 @@ spec:
                 git remote add fork "${SOURCE_URL}" || true
                 git fetch fork "${GIT_COMMIT}"
 
-                # The upgrade test suites live in the distributed-workloads
-                # repository, where the Makefile.rhai targets expect them.
-                git clone --depth 1 https://github.com/red-hat-data-services/distributed-workloads.git \
-                  .test-data/distributed-workloads
-
                 PRE_UPGRADE_RC=0
                 POST_UPGRADE_RC=0
 
@@ -443,7 +437,7 @@ spec:
                   APPLICATIONS_NAMESPACE="redhat-ods-applications" || POST_UPGRADE_RC=$?
 
                 # Best-effort merged JUnit report for the pull request comment.
-                make -f Makefile.rhai merge-dw-upgrade-junit \
+                make -f Makefile.rhai merge-trainer-e2e-upgrade-junit \
                   ARTIFACT_DIR="${ARTIFACT_DIR}" || true
 
                 echo ""
