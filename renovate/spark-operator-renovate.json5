@@ -15,10 +15,10 @@
   ],
   "packageRules": [
     {
-      "description": "AIPCC channel base images on main and 3.7 streams: follow channel epoch tags (no RHOAI-versioned tags from 3.7 EA)",
+      "description": "AIPCC channel base images on main, rhoai-3.6, and 3.7 streams: follow channel epoch tags",
       "matchDatasources": ["docker"],
       "matchPackageNames": ["quay.io/aipcc/base-images/**"],
-      "matchBaseBranches": ["main", "/^rhoai-3\\.7$/", "/^rhoai-3\\.7-ea\\.1$/"],
+      "matchBaseBranches": ["main", "/^rhoai-3\\.6$/", "/^rhoai-3\\.7$/", "/^rhoai-3\\.7-ea\\.1$/"],
       "ignoreUnstable": false,
       "pinDigests": false
     },
@@ -36,14 +36,6 @@
       "matchPackageNames": ["quay.io/aipcc/base-images/**"],
       "matchBaseBranches": ["/^rhoai-3\\.5$/"],
       "allowedVersions": "/^3\\.5\\./",
-      "pinDigests": false
-    },
-    {
-      "description": "AIPCC base images on rhoai-3.6 GA: constrain to 3.6.x",
-      "matchDatasources": ["docker"],
-      "matchPackageNames": ["quay.io/aipcc/base-images/**"],
-      "matchBaseBranches": ["/^rhoai-3\\.6$/"],
-      "allowedVersions": "/^3\\.6\\./",
       "pinDigests": false
     },
     {
