@@ -229,7 +229,7 @@ spec:
       - name: name
         value: git-clone-oci-ta
       - name: bundle
-        value: quay.io/konflux-ci/tekton-catalog/task-git-clone-oci-ta:0.2.6@sha256:63c89cd856aca8ae77f39b7d0158b97540b572ecc794c85f23bb9950f6619939
+        value: quay.io/konflux-ci/tekton-catalog/task-git-clone-oci-ta:0.2.7@sha256:4b36f4454b7cdae3b3cac9da873a2b295f0b578eab4d9c67ac2bdf83c9f21e9c
       - name: kind
         value: task
       resolver: bundles
@@ -478,7 +478,7 @@ spec:
       - name: name
         value: ecosystem-cert-preflight-checks
       - name: bundle
-        value: quay.io/konflux-ci/tekton-catalog/task-ecosystem-cert-preflight-checks:0.2@sha256:0b65ee384cf5eb7271275454b8dd6f85a63a09ac0c30a8b6091d264e14e94ce4
+        value: quay.io/konflux-ci/tekton-catalog/task-ecosystem-cert-preflight-checks:0.2@sha256:2391c8d82330f5c60b5e4f41d8aa4bd5c6168f56877cc3a2f94db063ae0053c3
       - name: kind
         value: task
       resolver: bundles
@@ -681,7 +681,7 @@ spec:
       - name: name
         value: push-dockerfile-oci-ta
       - name: bundle
-        value: quay.io/konflux-ci/tekton-catalog/task-push-dockerfile-oci-ta:0.3.1@sha256:5c96cafc82c7bd0849bfc6e8f8949f0916e7246ae0ef90583038333a8f28498e
+        value: quay.io/konflux-ci/tekton-catalog/task-push-dockerfile-oci-ta:0.3.2@sha256:0ea39e0a30c9599d8e59df26d4e5b857dd1c8a5e2d080094ba401c024c1285df
       - name: kind
         value: task
       resolver: bundles
