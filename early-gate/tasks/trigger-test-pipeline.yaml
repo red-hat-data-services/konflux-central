@@ -39,14 +39,13 @@ spec:
        was tested is not the thing that was gated.
 
     4. Triggers promotion-gate-tests rather than early-gate-tests.  That
-       Jenkins job takes exactly one parameter, ODS_BUILD_URL - the FBC image
-       the gate built - so the dispatch to promotion-gates-test-trigger.yaml
-       carries a single input.  operator-image-ref/bundle-image-ref/
-       rhoai-version/repositories are still accepted as params and still
-       appear in the queued-job PR comment (so a human reading the PR still
-       sees what else the run gated), but are not sent to the workflow -
-       only fbc-image-ref is, because promotion-gates-test-trigger.yaml does
-       not declare the others and sending an undeclared input is a 422.
+       Jenkins job takes ODS_BUILD_URL and LEADER_PR - the FBC image the gate
+       built, and the Leader PR that requested the run.  operator-image-ref/
+       bundle-image-ref/rhoai-version/repositories are still accepted as
+       params and still appear in the queued-job PR comment (so a human
+       reading the PR still sees what else the run gated), but are not sent to
+       the workflow; the dispatch sends the two Jenkins-facing inputs that
+       leave this gate, and sending an undeclared input is a 422.
 
     5. A DR-6 guard runs before the dispatch.  This is the point where an
        image reference leaves the gate for something that will install it on
@@ -299,13 +298,13 @@ spec:
       # unescaped character away from a 422 that looks like a permissions
       # problem.
       #
-      # Only ods_build_url is sent: fbc-image-ref is the sole mandatory
-      # parameter (ODS_BUILD_URL) the promotion-gate-tests Jenkins job takes.
-      # The other params this task accepts (operator/bundle image,
-      # rhoai-version, repositories) are reporting-only - they appear in the
-      # PR comment below but are not dispatch inputs; sending an input the
-      # workflow does not declare is a 422, the same failure mode noted for a
-      # bad ref below.
+      # Send the two promotion-gate-tests inputs that leave this gate:
+      # ods_build_url is the immutable FBC image Jenkins installs, and
+      # leader_pr is the stable tracking URL for the Leader PR.  The other
+      # params this task accepts (operator/bundle image, rhoai-version,
+      # repositories) are reporting-only - they appear in the PR comment below
+      # but are not dispatch inputs; sending an input the workflow does not
+      # declare is a 422, the same failure mode noted for a bad ref below.
       #
       # promotion-gates-test-trigger.yaml also declares two more inputs -
       # report_failed_tests_to_jira (default false) and jira_reporting_dry_run
@@ -317,8 +316,10 @@ spec:
       jq -n \
         --arg ref "${WORKFLOW_REF}" \
         --arg ods_build_url "${FBC_IMAGE_REF}" \
+        --arg leader_pr "https://github.com/${LEADER_PR_REPO}/pull/${LEADER_PR_NUMBER}" \
         '{ref: $ref, inputs: {
-            ods_build_url: $ods_build_url
+            ods_build_url: $ods_build_url,
+            leader_pr: $leader_pr
          }}' > /tmp/dispatch.json
 
       DISPATCH_CODE=$(curl -sS -o /tmp/dispatch_response.json -w '%{http_code}' \
