@@ -276,6 +276,9 @@ spec:
       echo "  FBC image:      ${FBC_IMAGE_REF} (sent to Jenkins as ODS_BUILD_URL)"
       echo "  Correlation ID: ${CORRELATION_ID}"
 
+      LEADER_PR_URL="https://github.com/${LEADER_PR_REPO}/pull/${LEADER_PR_NUMBER}"
+      echo "  Leader PR URL:  ${LEADER_PR_URL}"
+
       gh_api() {
         local method="$1" url="$2"
         shift 2
@@ -317,8 +320,10 @@ spec:
       jq -n \
         --arg ref "${WORKFLOW_REF}" \
         --arg ods_build_url "${FBC_IMAGE_REF}" \
+        --arg leader_pr "${LEADER_PR_URL}" \
         '{ref: $ref, inputs: {
-            ods_build_url: $ods_build_url
+            ods_build_url: $ods_build_url,
+            leader_pr: $leader_pr
          }}' > /tmp/dispatch.json
 
       DISPATCH_CODE=$(curl -sS -o /tmp/dispatch_response.json -w '%{http_code}' \
