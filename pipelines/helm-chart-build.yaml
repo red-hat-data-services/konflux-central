@@ -377,7 +377,7 @@ spec:
       - name: url
         value: https://github.com/konflux-ci/tekton-integration-catalog.git
       - name: revision
-        value: 65ee2e58263e2be591338e9522e3d029164344f2
+        value: c700160dc006594f5daf57adb8bf572354e9332f
       - name: pathInRepo
         value: tasks/slack-webhook-notification/0.1/slack-webhook-notification.yaml
     when:
