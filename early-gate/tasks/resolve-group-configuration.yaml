@@ -38,6 +38,10 @@ spec:
       type: string
       default: ""
       description: "The branch the gate run was triggered on; does not select the operator fork source."
+    - name: gate-mode
+      type: string
+      default: "standalone"
+      description: "Pipeline mode: standalone uses the PR head branch for operator forks; promotion-gates requires exact branch match."
     - name: allowed-orgs
       type: string
       default: "red-hat-data-services"
@@ -110,6 +114,8 @@ spec:
           value: $(params.component-map-url)
         - name: RHOAI_VERSION
           value: $(params.rhoai-version)
+        - name: GATE_MODE
+          value: $(params.gate-mode)
         - name: WORKSPACE_BASIC_AUTH_DIRECTORY_BOUND
           value: $(workspaces.basic-auth.bound)
         - name: WORKSPACE_BASIC_AUTH_DIRECTORY_PATH
@@ -184,8 +190,23 @@ spec:
           fi
 
           if [ "${operator_included}" = "yes" ]; then
-            echo "✓ Operator PR included - forking from ${OPERATOR_SOURCE_BRANCH}" >&2
-            echo -n "${OPERATOR_SOURCE_BRANCH}" > "$(results.source-branch.path)"
+            if [ "${GATE_MODE}" = "standalone" ]; then
+              # Standalone mode: fork from the PR's actual head branch instead of
+              # the hardcoded OPERATOR_SOURCE_BRANCH, so feature-branch PRs work.
+              local pr_head_ref
+              pr_head_ref=$(jq -r '.head.ref // ""' <<< "${PR_DATA:-null}" 2>/dev/null || true)
+              if [ -n "${pr_head_ref}" ]; then
+                echo "✓ Operator PR included (standalone mode) - forking from PR head branch '${pr_head_ref}'" >&2
+                echo -n "${pr_head_ref}" > "$(results.source-branch.path)"
+              else
+                echo "⚠️  Could not read PR head ref; falling back to ${OPERATOR_SOURCE_BRANCH}" >&2
+                echo -n "${OPERATOR_SOURCE_BRANCH}" > "$(results.source-branch.path)"
+              fi
+            else
+              # Promotion-gates (and any other mode): use the configured source branch
+              echo "✓ Operator PR included (${GATE_MODE} mode) - forking from ${OPERATOR_SOURCE_BRANCH}" >&2
+              echo -n "${OPERATOR_SOURCE_BRANCH}" > "$(results.source-branch.path)"
+            fi
           else
             echo "✓ No operator PR - forking from ${FALLBACK_SOURCE_BRANCH}" >&2
             echo -n "${FALLBACK_SOURCE_BRANCH}" > "$(results.source-branch.path)"
@@ -359,12 +380,25 @@ spec:
           if [[ "$(jq -r '.state' <<< "${data}")" == "closed" ]]; then
             return
           fi
-          if ! jq -e --arg repo "${OPERATOR_REPO_NAME}" --arg source "${OPERATOR_SOURCE_BRANCH}" '
-            (.head.repo.full_name // "" | ascii_downcase) == ($repo | ascii_downcase)
-            and .head.ref == $source
-          ' <<< "${data}" >/dev/null 2>&1; then
-            echo "ERROR: Operator PR does not match the configured Block 1 source repository/branch; refusing to test different code." >&2
-            exit 1
+          if [ "${GATE_MODE}" = "standalone" ]; then
+            # Standalone mode: validate head repo belongs to the operator org, but
+            # allow any feature branch (skip branch-name match).
+            if ! jq -e --arg repo "${OPERATOR_REPO_NAME}" '
+              (.head.repo.full_name // "" | ascii_downcase) == ($repo | ascii_downcase)
+            ' <<< "${data}" >/dev/null 2>&1; then
+              echo "ERROR: Operator PR head repo does not match ${OPERATOR_REPO_NAME}; standalone mode requires PRs from the canonical repo." >&2
+              exit 1
+            fi
+            echo "✓ Operator PR repo validated (standalone mode, branch match skipped: $(jq -r '.head.ref // "unknown"' <<< "${data}"))" >&2
+          else
+            # Promotion-gates (and any other mode): require exact repo + branch match
+            if ! jq -e --arg repo "${OPERATOR_REPO_NAME}" --arg source "${OPERATOR_SOURCE_BRANCH}" '
+              (.head.repo.full_name // "" | ascii_downcase) == ($repo | ascii_downcase)
+              and .head.ref == $source
+            ' <<< "${data}" >/dev/null 2>&1; then
+              echo "ERROR: Operator PR does not match the configured Block 1 source repository/branch; refusing to test different code." >&2
+              exit 1
+            fi
           fi
           sha=$(jq -r '.head.sha' <<< "${data}")
           previous=$(cat "$(results.operator-source-sha.path)")
