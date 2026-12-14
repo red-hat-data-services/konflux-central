@@ -118,6 +118,34 @@ sides of renames and deletion-only repositories are included. Empty change sets
 skip sync. Cross-repository moves publish independently, not atomically. Git
 history is used only to select affected repositories.
 
+### Concurrent and delayed sync runs
+
+Repository selection stays pinned to each triggering event so a later push to a
+different repository cannot discard pending work. Publishing jobs serialize per
+component repository and target branch, not per workflow run. Once a job acquires
+that concurrency slot, it checks out the **latest source branch tip** and the
+current component branch before validating, reconciling, committing, and pushing.
+The sync commit records the source SHA actually checked out, not the event SHA.
+
+GitHub does not guarantee queue order and can replace pending jobs in the same
+concurrency group. A replacement publishing job covers the same component branch
+and reads its latest desired state, so it also incorporates the superseded job's
+changes. Different component repositories and branches have independent groups;
+manual publishing and automatic publishing share the same group. Dry runs have
+a separate group so they cannot displace a pending publishing job.
+
+Do not revert the publishing checkout to the triggering SHA: a delayed old event
+could otherwise start from a newer component commit and successfully push a
+reversal of a rename or deletion. Ordinary non-fast-forward protection only
+catches a target update that happens after the target checkout; it does not
+catch this stale-source case. No force push or stale-plan retry is used.
+
+When rolling out this workflow change, drain or cancel running or queued jobs
+created under the old workflow before relying on the new serialization. Rerunning an old event may
+reuse its old workflow definition; use a fresh dispatch from the updated branch
+to retry publication after the rollout. This does not change release pruning
+opt-in or the explicit ownership-annotation requirement.
+
 Sync's existing manual `dry_run` still skips publication, not its local sync
 commit. Use it only after reviewing the KC diff. No new publication permissions
 or automatic KC PR creation are introduced by this change.

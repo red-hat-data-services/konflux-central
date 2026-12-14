@@ -139,6 +139,11 @@ jobs:
     needs: [setup]
     if: needs.setup.outputs.matrix != '[]'
     runs-on: ubuntu-latest
+    # Serialize writers for one component branch, not the whole push matrix.
+    # A preview must never replace a pending publishing job.
+    concurrency:
+      group: pipelinerun-sync-${{ github.ref_name }}-${{ matrix.config.repo }}-${{ github.event_name == 'workflow_dispatch' && inputs.dry_run && 'preview' || 'publish' }}
+      cancel-in-progress: false
     strategy:
       fail-fast: false
       matrix:
@@ -162,10 +167,12 @@ jobs:
           git config --global user.name '${{ steps.app-token.outputs.app-slug }}[bot]'
           git config --global user.email '${{ steps.get-user-id.outputs.user-id }}+${{ steps.app-token.outputs.app-slug }}[bot]@users.noreply.github.com>'
 
-      - name: Checkout ${{ github.repository }}
+      # This runs after acquiring the component/branch concurrency slot.
+      # Queue order is not guaranteed: always reconcile the latest KC state.
+      - name: Checkout latest ${{ github.repository }} branch
         uses: actions/checkout@v3
         with:
-          ref: ${{ github.sha }}
+          ref: ${{ github.ref_name }}
           path: source
 
       - name: Checkout ${{ matrix.config.repo }}
