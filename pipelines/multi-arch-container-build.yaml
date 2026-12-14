@@ -121,6 +121,10 @@ spec:
     default: "true"
     type: string
     description: When true, a FIPS check-payload failure will fail the pipeline
+  - name: scan-gate-blocking
+    default: "true"
+    type: string
+    description: When true, the pipeline-success-indicator fails the pipeline on gating scan violations (sast-shell-check and sast-snyk-check findings stay advisory)
   - name: sast-target-dirs
     type: string
     default: .
@@ -879,13 +883,15 @@ spec:
     - name: clamav-scan-test-output
       value:
       - $(tasks.clamav-scan.results.TEST_OUTPUT[*])
+    - name: blocking
+      value: $(params.scan-gate-blocking)
     taskRef:
       resolver: git
       params:
       - name: url
         value: https://github.com/red-hat-data-services/rhoai-konflux-tasks.git
       - name: revision
-        value: cc86d6ceb91aac7444c3e92dfbb309a8add7d649
+        value: 22649a9b789403706fb585b00f3317ff5b912608
       - name: pathInRepo
         value: konflux-tekton-tasks/evaluate-scan-results/0.1/evaluate-scan-results.yaml
   finally:
