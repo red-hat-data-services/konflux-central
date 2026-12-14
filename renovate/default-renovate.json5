@@ -17,6 +17,19 @@
     "enabledManagers": ["dockerfile", "rpm", "rpm-lockfile", "custom.regex"],
     "packageRules": [
       {
+        // Disable Dockerfile version bumps by default; scoped exceptions follow.
+        "matchManagers": ["dockerfile"],
+        "matchUpdateTypes": [
+          "major",
+          "minor",
+          "pin",
+          "pinDigest",
+          "patch",
+          "bump"
+        ],
+        "enabled": false
+      },
+      {
         // Auto-merge digest updates for Konflux Dockerfiles only
         "matchManagers": ["dockerfile"],
         "matchUpdateTypes": ["digest"],
@@ -59,7 +72,7 @@
       },
       {
         "description": [
-          "Keep already-pinned approved UBI images on the 9.8 stream"
+          "Converge listed UBI images with 9.x tags on 9.9 and keep them on that stream"
         ],
         "matchManagers": [
           "dockerfile",
@@ -92,8 +105,10 @@
           "**/Dockerfile*.rhoai*",
           "**/Containerfile.server.konflux"
         ],
-        "matchCurrentValue": "/^9\\.8$/",
-        "allowedVersions": "/^9\\.8$/",
+        // Match any 9.x tag; only 9.9 is allowed as an update target.
+        "matchCurrentValue": "/^9\\./",
+        "allowedVersions": "/^9\\.9$/",
+        "enabled": true,
         "pinDigests": true,
         "automerge": true,
         "ignoreTests": true
@@ -109,20 +124,6 @@
       "ignoreTests": true,
       "automergeType": "pr",
       "automerge": true,
-      "packageRules": [
-        {
-          // Disable all version-bump update types — only digest updates are wanted
-          "matchUpdateTypes": [
-            "major",
-            "minor",
-            "pin",
-            "pinDigest",
-            "patch",
-            "bump"
-          ],
-          "enabled": false
-        }
-      ],
       // Only process Konflux/RHOAI Dockerfiles — ignorePaths does not support
       // negation patterns (!) so we use includePaths for positive selection instead.
       // Keep existing *Dockerfile.konflux* globs (covers <component>.Dockerfile.konflux)
