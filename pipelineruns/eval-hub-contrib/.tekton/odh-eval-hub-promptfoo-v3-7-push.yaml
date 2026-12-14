@@ -54,6 +54,8 @@ spec:
       ]
   - name: rhoai-version
     value: "3.7.0"
+  - name: fips-check-blocking ## RHAI-136546: promptfoo/tsx requires npm esbuild (static); tracked exception pending
+    value: false
 
   - name: build-source-image
     value: true
