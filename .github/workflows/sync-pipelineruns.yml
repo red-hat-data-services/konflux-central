@@ -44,7 +44,6 @@ on:
           - feast-module-operator
           - guardrails-detectors
           - kserve
-          - kserve-autogluon-server
           - kube-auth-proxy
           - kube-rbac-proxy
           - kubeflow
