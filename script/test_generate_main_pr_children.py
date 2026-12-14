@@ -153,7 +153,7 @@ def test_symlink_destination_rejected(scenario, tmp_path):
     assert not list(outside.iterdir())
 
 
-@pytest.mark.parametrize("repository", ["RHOAI-Build-Config", "rhods-operator"])
+@pytest.mark.parametrize("repository", ["RHOAI-Build-Config", "rhods-operator", "kserve-autogluon-server"])
 def test_excluded_repo_does_not_create_children_or_modify_existing_files(scenario, repository, capsys):
     root, yaml, parent, parents, generate = scenario
     parents[f"pipelineruns/{repository}/.tekton/example-v3-7-ea-1-push.yaml"] = copy.deepcopy(parent)

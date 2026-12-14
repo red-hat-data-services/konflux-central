@@ -3,4 +3,5 @@
 # Existing PR files and all push files are preserved; this is not cleanup policy.
 excluded_repositories:
   RHOAI-Build-Config: PR PipelineRun creation is disabled for this repository on main.
+  kserve-autogluon-server: Standalone repository retired and archived; AutoGluon builds remain in kserve (RHAI-138847).
   rhods-operator: PR PipelineRun creation is disabled for this repository on main.
