@@ -193,7 +193,7 @@ spec:
       - name: url
         value: https://github.com/red-hat-data-services/rhoai-konflux-tasks.git
       - name: revision
-        value: 476d9edd44999cbe7b95ddf3036d556b8bb2a2c5
+        value: 3d30fff338315da0dfdc01331b9f6e8d6cb9a66c
       - name: pathInRepo
         value: konflux-tekton-tasks/rhoai-init/0.4/rhoai-init.yaml
   - name: init
