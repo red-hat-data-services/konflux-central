@@ -670,7 +670,7 @@ spec:
         SUMMARY_DISPLAY_URL="https://github.com/${SUMMARY_REPO}/blob/${SUMMARY_BRANCH}/${SUMMARY_PATH}"
         echo "${SUMMARY_API_URL}"
 
-        for attempt in $(seq 1 10); do
+        for attempt in $(seq 1 20); do
           echo "Attempt ${attempt}/10..."
           # Fetched as raw content, not through gh_api's JSON envelope: the
           # Contents API's .content field is base64 wrapped at 60 characters
