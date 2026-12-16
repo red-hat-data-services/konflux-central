@@ -283,7 +283,7 @@ echo "Major Version:     $MAJOR_VERSION"
 echo "Minor Version:     $MINOR_VERSION"
 echo "Micro Version:     $MICRO_VERSION"
 echo "-------------------------------------------"
-echo "File Pattern:      *v${hyphenated_version}-push*.yaml, *v${hyphenated_version}-scheduled*.yaml"
+echo "File Pattern:      *v${hyphenated_version}-push*.yaml, *v${hyphenated_version}-scheduled*.yaml, *-pull-request*.yaml"
 if [[ "$MODE" == "create" && "$NEEDS_VERSION_RENAME" == "true" ]]; then
   echo "Replacements:"
   if [[ "$source_xy" != "$target_xy" ]]; then
@@ -320,7 +320,7 @@ for folder in $(echo "$folders" | jq -r '.[]'); do
   find "${tekton_dir}" -type f -exec basename {} \; | sed 's/^/  - /'
   echo ""
 
-  # Only process push and scheduled files (not pull-request)
+  # Process push, scheduled, and pull-request pipeline files
   # Note: Using find instead of glob because brace expansion doesn't work in variables
   while IFS= read -r file; do
 
@@ -362,15 +362,17 @@ for folder in $(echo "$folders" | jq -r '.[]'); do
           print_success "${source_xy} -> ${target_xy}"
         fi
 
-        # 4. Rename tekton files to match target version
+        # 4. Rename tekton files to match target version (only if filename contains the version pattern)
         new_file="${file/v${tkn_source_hyphenated_version}/v${tkn_target_hyphenated_version}}"
-        mv "$file" "$new_file"
-        print_success "$(basename "$file") -> $(basename "$new_file")"
+        if [[ "$file" != "$new_file" ]]; then
+          mv "$file" "$new_file"
+          print_success "$(basename "$file") -> $(basename "$new_file")"
+        fi
       fi
 
     fi
 
-  done < <(find "${tekton_dir}" -type f \( -name "*v${hyphenated_version}-push*.yaml" -o -name "*v${hyphenated_version}-scheduled*.yaml" \) | sort)
+  done < <(find "${tekton_dir}" -type f \( -name "*v${hyphenated_version}-push*.yaml" -o -name "*v${hyphenated_version}-scheduled*.yaml" -o -name "*-pull-request*.yaml" \) | sort)
 
   echo ""
 done
