@@ -1,0 +1,716 @@
+---
+apiVersion: tekton.dev/v1
+kind: PipelineRun
+metadata:
+  name: odh-push-test-feast-power
+spec:
+  # The lock wait (up to 2h) and the test (up to 2h) run one after the other.
+  timeouts:
+    pipeline: 4h30m
+    tasks: 4h10m
+    finally: 20m
+  pipelineSpec:
+    description: |
+      Post-merge ppc64le (IBM Power) test for Feast. It runs after a push build of a
+      Feast component on a rhoai-X.Y branch. It deploys the Feast operator and the
+      Feature Server images from the Konflux snapshot to the shared Power OpenShift
+      cluster, then runs the operator e2e tests and the REST API pytest suites.
+      The cluster is reached through a tenant Secret with the key "kubeconfig", and it
+      must be able to pull quay.io/rhoai images. Only one run uses the cluster at a
+      time: a run waits until it holds a lock ConfigMap on the cluster.
+      Based on the midstream PR test in opendatahub-io/odh-konflux-central:
+      integration-tests/feast/pr-power-group-testing-pipeline.yaml.
+    params:
+      - description: Snapshot of the application
+        name: SNAPSHOT
+        type: string
+      - name: oci-artifacts-repo
+        default: 'quay.io/opendatahub/odh-ci-artifacts'
+        description: The OCI container used to store all test artifacts.
+      - name: artifact-browser-url
+        default: 'https://app-artifact-browser.apps.rosa.konflux-qe.zmr9.p3.openshiftapps.com'
+        description: The URL for browsing test artifacts.
+      - name: cluster-kubeconfig-secret
+        type: string
+        default: feast-power-shared-kubeconfig
+        description: |
+          Tenant Secret whose key "kubeconfig" points at the shared Power OpenShift cluster.
+      - name: lock-namespace
+        type: string
+        default: default
+        description: Namespace on the shared cluster that holds the lock ConfigMap.
+      - name: lock-name
+        type: string
+        default: feast-power-e2e-lock
+        description: Name of the lock ConfigMap on the shared cluster.
+    tasks:
+      - name: audit-snapshot
+        params:
+          - name: SNAPSHOT
+            value: $(params.SNAPSHOT)
+        taskSpec:
+          params:
+            - name: SNAPSHOT
+              description: Snapshot of the application
+          results:
+            - name: event-type
+            - name: git-revision
+            - name: source-url
+            - name: operator-image
+            - name: feature-server-image
+            - name: kube-rbac-proxy-image
+          steps:
+            - name: audit-snapshot
+              image: quay.io/konflux-ci/konflux-test:stable
+              workingDir: /workspace
+              env:
+                - name: SNAPSHOT
+                  value: $(params.SNAPSHOT)
+                - name: GIT_REVISION
+                  valueFrom:
+                    fieldRef:
+                      fieldPath: metadata.annotations['pac.test.appstudio.openshift.io/sha']
+                - name: EVENT_TYPE
+                  valueFrom:
+                    fieldRef:
+                      fieldPath: metadata.labels['pac.test.appstudio.openshift.io/event-type']
+              script: |
+                #!/bin/bash
+                set -euo pipefail
+                echo "EVENT_TYPE=${EVENT_TYPE}"
+                echo "GIT_REVISION=${GIT_REVISION}"
+
+                # The snapshot holds every component of the RHOAI application, so
+                # print only the ones this test uses.
+                echo "Snapshot components used by this test:"
+                jq '.components[]
+                    | select(.name | test("^odh-(feast-operator|feature-server|kube-rbac-proxy)-v[0-9]"))
+                    | {name, containerImage, revision: .source.git.revision}' <<< "${SNAPSHOT}"
+
+                # Component names end with the version (odh-feature-server-v3-7,
+                # odh-feature-server-v3-7-ea-1). A snapshot holds one version of the
+                # application, so each prefix must match exactly one component.
+                pick_image() {
+                  local prefix="$1" matches
+                  matches=$(jq -c --arg re "^${prefix}-v[0-9]" \
+                    '[.components[] | select(.name | test($re))]' <<< "${SNAPSHOT}")
+                  if [ "$(jq length <<< "${matches}")" -ne 1 ]; then
+                    echo "Expected one ${prefix}-v* component in the snapshot, found: $(jq -r 'map(.name) | join(", ")' <<< "${matches}")" >&2
+                    return 1
+                  fi
+                  jq -r '.[0].containerImage' <<< "${matches}"
+                }
+                OPERATOR_IMAGE=$(pick_image odh-feast-operator)
+                FEATURE_SERVER_IMAGE=$(pick_image odh-feature-server)
+                KRBP_IMAGE=$(pick_image odh-kube-rbac-proxy)
+
+                # The component built for this commit names the repository to clone.
+                SOURCE_URL=$(jq -r --arg rev "${GIT_REVISION}" \
+                  'first(.components[] | select(.source.git.revision == $rev) | .source.git.url) // empty' <<< "${SNAPSHOT}")
+                if [[ "${EVENT_TYPE}" == "push" && -z "${SOURCE_URL}" ]]; then
+                  echo "No snapshot component is built from commit ${GIT_REVISION}; cannot determine the repository to clone." >&2
+                  exit 1
+                fi
+                echo "SOURCE_URL=${SOURCE_URL}"
+
+                echo -n "${EVENT_TYPE}" > "$(results.event-type.path)"
+                echo -n "${GIT_REVISION}" > "$(results.git-revision.path)"
+                echo -n "${SOURCE_URL}" > "$(results.source-url.path)"
+                echo -n "${OPERATOR_IMAGE}" > "$(results.operator-image.path)"
+                echo -n "${FEATURE_SERVER_IMAGE}" > "$(results.feature-server-image.path)"
+                echo -n "${KRBP_IMAGE}" > "$(results.kube-rbac-proxy-image.path)"
+
+      # A merge that changes both the operator and the Feature Server builds both,
+      # and each build starts this test. Both runs deploy into the same namespaces
+      # on the shared cluster, so they take turns.
+      - name: acquire-cluster-lock
+        timeout: 2h
+        runAfter:
+          - audit-snapshot
+        when:
+          - input: $(tasks.audit-snapshot.results.event-type)
+            operator: in
+            values: ["push"]
+        params:
+          - name: clusterCredentialsSecretRef
+            value: $(params.cluster-kubeconfig-secret)
+          - name: lockNamespace
+            value: $(params.lock-namespace)
+          - name: lockName
+            value: $(params.lock-name)
+        taskSpec:
+          params:
+            - name: clusterCredentialsSecretRef
+              type: string
+            - name: lockNamespace
+              type: string
+            - name: lockName
+              type: string
+          volumes:
+            - name: credentials
+              secret:
+                secretName: $(params.clusterCredentialsSecretRef)
+          steps:
+            - name: acquire-lock
+              image: quay.io/rhoai/rhoai-task-toolset:go-its
+              env:
+                - name: KUBECONFIG
+                  value: /credentials/kubeconfig
+                - name: LOCK_NS
+                  value: $(params.lockNamespace)
+                - name: LOCK_NAME
+                  value: $(params.lockName)
+                - name: HOLDER
+                  value: $(context.pipelineRun.name)
+              volumeMounts:
+                - name: credentials
+                  mountPath: /credentials
+              script: |
+                #!/bin/bash
+                set -euo pipefail
+                # A holder older than this is gone: keep it at or above
+                # spec.timeouts.pipeline (4h30m).
+                STALE_AFTER_SECONDS=16200
+                while true; do
+                  # Creating an object that exists fails, so only one run can win.
+                  if err=$(oc create configmap "${LOCK_NAME}" -n "${LOCK_NS}" \
+                      --from-literal=holder="${HOLDER}" \
+                      --from-literal=acquired="$(date +%s)" 2>&1); then
+                    echo "Lock ${LOCK_NS}/${LOCK_NAME} acquired by ${HOLDER}"
+                    exit 0
+                  fi
+                  if ! grep -q AlreadyExists <<< "${err}"; then
+                    echo "Cannot create the lock ConfigMap: ${err}" >&2
+                    exit 1
+                  fi
+                  if ! current=$(oc get configmap "${LOCK_NAME}" -n "${LOCK_NS}" -o json 2>/dev/null); then
+                    # Released between the create and the get: try again.
+                    sleep 5
+                    continue
+                  fi
+                  holder=$(jq -r '.data.holder // ""' <<< "${current}")
+                  acquired=$(jq -r '.data.acquired // "0"' <<< "${current}")
+                  if [ "${holder}" = "${HOLDER}" ]; then
+                    echo "Lock already held by this run"
+                    exit 0
+                  fi
+                  age=$(( $(date +%s) - acquired ))
+                  if [ "${age}" -gt "${STALE_AFTER_SECONDS}" ]; then
+                    echo "Lock held by ${holder} for ${age}s, longer than any run can last; taking it over"
+                    # The replace carries the resourceVersion that was read, so if
+                    # another run changed the lock first, this one fails.
+                    if jq --arg me "${HOLDER}" --arg now "$(date +%s)" \
+                        '.data.holder = $me | .data.acquired = $now' <<< "${current}" \
+                        | oc replace -f - >/dev/null 2>&1; then
+                      echo "Lock ${LOCK_NS}/${LOCK_NAME} acquired by ${HOLDER}"
+                      exit 0
+                    fi
+                    sleep 5
+                    continue
+                  fi
+                  echo "$(date -u +%H:%M:%S) shared cluster in use by ${holder} for ${age}s; waiting"
+                  sleep 60
+                done
+
+      - name: deploy-and-test
+        # Cap deploy + suites at 2h, as in the midstream Power test.
+        timeout: 2h
+        runAfter:
+          - acquire-cluster-lock
+        when:
+          - input: $(tasks.audit-snapshot.results.event-type)
+            operator: in
+            values: ["push"]
+        params:
+          - name: clusterCredentialsSecretRef
+            value: $(params.cluster-kubeconfig-secret)
+          - name: gitRevision
+            value: $(tasks.audit-snapshot.results.git-revision)
+          - name: repoUrl
+            value: $(tasks.audit-snapshot.results.source-url)
+          - name: operatorImage
+            value: $(tasks.audit-snapshot.results.operator-image)
+          - name: featureServerImage
+            value: $(tasks.audit-snapshot.results.feature-server-image)
+          - name: kubeRbacProxyImage
+            value: $(tasks.audit-snapshot.results.kube-rbac-proxy-image)
+        taskSpec:
+          params:
+            - name: clusterCredentialsSecretRef
+              type: string
+            - name: gitRevision
+              type: string
+            - name: repoUrl
+              type: string
+            - name: operatorImage
+              type: string
+            - name: featureServerImage
+              type: string
+            - name: kubeRbacProxyImage
+              type: string
+          volumes:
+            - name: credentials
+              secret:
+                secretName: $(params.clusterCredentialsSecretRef)
+            - name: test-status
+              emptyDir: {}
+          steps:
+            - name: deploy-and-e2e
+              image: quay.io/rhoai/rhoai-task-toolset:go-its
+              onError: continue
+              computeResources:
+                requests:
+                  memory: "4Gi"
+                  cpu: "2"
+                limits:
+                  memory: "8Gi"
+                  cpu: "4"
+              env:
+                - name: KUBECONFIG
+                  value: /credentials/kubeconfig
+                - name: GIT_COMMIT
+                  value: $(params.gitRevision)
+                - name: GIT_URL
+                  value: $(params.repoUrl)
+                - name: FEAST_OPERATOR_CONTROLLER_IMAGE
+                  value: $(params.operatorImage)
+                - name: FEAST_FEATURE_SERVER_IMAGE
+                  value: $(params.featureServerImage)
+                - name: KRBP_IMG
+                  value: $(params.kubeRbacProxyImage)
+                - name: GOTOOLCHAIN
+                  value: auto
+                - name: ARTIFACT_DIR
+                  value: /workspace/artifacts-dir
+              workingDir: /workspace/source
+              volumeMounts:
+                - name: credentials
+                  mountPath: /credentials
+                - name: test-status
+                  mountPath: /test-status
+              script: |
+                #!/bin/bash
+                # Unbuffered logs so cancel/timeout still leaves a trail in the UI.
+                # /workspace is shared across steps. Do not mount another volume at
+                # /workspace/artifacts-dir: git-push is a StepAction ref, and Tekton
+                # rejects volumeMounts on a step that has ref.
+                export PYTHONUNBUFFERED=1
+                set -e
+                set -x
+                STATUS_FILE="/test-status/deploy-and-e2e-status"
+                echo "failed" > "$STATUS_FILE"
+                mkdir -p "${ARTIFACT_DIR}"
+
+                # Configure KUBECONFIG for the shared Power cluster + Registry REST API tests.
+                export KUBECONFIG
+                export HOME="${HOME:-/tmp}"
+                mkdir -p "$HOME/.kube"
+                cp "${KUBECONFIG%%:*}" "$HOME/.kube/config"
+
+                oc get nodes -o wide || true
+                oc whoami
+                oc cluster-info || true
+
+                echo "FEAST_OPERATOR_CONTROLLER_IMAGE=${FEAST_OPERATOR_CONTROLLER_IMAGE}"
+                echo "FEAST_FEATURE_SERVER_IMAGE=${FEAST_FEATURE_SERVER_IMAGE}"
+                echo "KRBP_IMG=${KRBP_IMG}"
+                echo "GIT_URL=${GIT_URL}"
+                echo "GIT_COMMIT=${GIT_COMMIT}"
+
+                git clone "${GIT_URL}" src_code
+                cd src_code
+                git checkout "${GIT_COMMIT}"
+                SRC_DIR=$(pwd)
+
+                # Undeploy on any exit, so a failed deploy does not leave the
+                # operator behind on the shared cluster.
+                UNDEPLOYED=false
+                undeploy() {
+                  [ "${UNDEPLOYED}" = true ] && return 0
+                  UNDEPLOYED=true
+                  (cd "${SRC_DIR}/infra/feast-operator" && make undeploy ignore-not-found=true \
+                    IMG="${FEAST_OPERATOR_CONTROLLER_IMAGE}" FS_IMG="${FEAST_FEATURE_SERVER_IMAGE}" KRBP_IMG="${KRBP_IMG}") || true
+                }
+                trap undeploy EXIT
+
+                export RUN_ON_OPENSHIFT_CI=true
+                echo "Feature Store Operator E2E test run (shared Power cluster)"
+                cd infra/feast-operator
+                make install
+                make deploy IMG="${FEAST_OPERATOR_CONTROLLER_IMAGE}" FS_IMG="${FEAST_FEATURE_SERVER_IMAGE}" KRBP_IMG="${KRBP_IMG}"
+                oc wait --for condition=Available -n feast-operator-system deployment feast-operator-controller-manager --timeout=10m
+
+                E2E_RC=0
+                REGISTRY_RC=0
+                DR_API_RC=0
+                FEAST_AUTH_RC=0
+                ISOLATION_RC=0
+                # Published via git-push / OCI from the shared /workspace volume.
+                RESULTS_DIR="${ARTIFACT_DIR}/suite-results"
+                mkdir -p "${RESULTS_DIR}" "${ARTIFACT_DIR}/test-logs"
+
+                # Best-effort: oc logs --previous is non-zero when a pod has no
+                # previous container, and set -e would otherwise skip undeploy.
+                collect_ns_logs() {
+                  local dest_root="$1"
+                  shift
+                  local ns out name
+                  mkdir -p "${dest_root}"
+                  for ns in "$@"; do
+                    [ -z "${ns}" ] && continue
+                    oc get ns "${ns}" >/dev/null 2>&1 || continue
+                    out="${dest_root}/${ns}"
+                    mkdir -p "${out}"
+                    oc get all,cm,pvc,events,featurestore -n "${ns}" -o yaml > "${out}/resources.yaml" 2>/dev/null || true
+                    oc get events -n "${ns}" --sort-by='.lastTimestamp' > "${out}/events.txt" 2>/dev/null || true
+                    oc get pods -n "${ns}" -o name 2>/dev/null | while read -r pod; do
+                      name=$(basename "${pod}")
+                      oc describe -n "${ns}" "${pod}" > "${out}/${name}.describe.txt" 2>/dev/null || true
+                      oc logs -n "${ns}" "${pod}" --all-containers --tail=5000 > "${out}/${name}.log" 2>/dev/null || true
+                      oc logs -n "${ns}" "${pod}" --all-containers --previous --tail=5000 > "${out}/${name}.previous.log" 2>/dev/null || true
+                    done || true
+                  done
+                }
+
+                echo "=== Running: make test-e2e ==="
+                # Captures ginkgo -ginkgo.v lines so the summary can list It() names.
+                make test-e2e 2>&1 | tee "${RESULTS_DIR}/test-e2e.log"
+                E2E_RC=${PIPESTATUS[0]}
+
+                cd "${SRC_DIR}"
+                run_pytest_suite() {
+                  local name="$1"
+                  local path="$2"
+                  local rc_var="$3"
+                  local rc=0
+                  echo "=== Running: ${name} ==="
+                  uv run pytest -c sdk/python/pytest.ini "${path}" \
+                    --integration -v -s --timeout=1800 -ra \
+                    --junitxml="${RESULTS_DIR}/${name}.xml" \
+                    2>&1 | tee "${RESULTS_DIR}/${name}.log"
+                  rc=${PIPESTATUS[0]}
+                  eval "${rc_var}=${rc}"
+                }
+
+                make install-python-dependencies-ci || echo "install-python-dependencies-ci failed; continuing so suites still run and the operator is undeployed"
+                run_pytest_suite registry-rest-api \
+                  sdk/python/tests/integration/rest_api/test_registry_rest_api.py REGISTRY_RC
+                run_pytest_suite data-registry-api \
+                  sdk/python/tests/integration/rest_api/test_data_registry_api.py DR_API_RC
+                run_pytest_suite feast-auth-api \
+                  sdk/python/tests/integration/rest_api/test_feast_auth_api.py FEAST_AUTH_RC
+                run_pytest_suite cross-isolation \
+                  sdk/python/tests/integration/rest_api/test_cross_instance_isolation.py ISOLATION_RC
+
+                # Snapshot operator + feast/e2e namespaces BEFORE undeploy (pass and fail).
+                {
+                  echo "=== cluster overview (pre-undeploy) ==="
+                  oc get nodes -o wide
+                  oc get ns
+                  oc get pods -A | grep -iE 'feast|e2e' || true
+                } > "${ARTIFACT_DIR}/test-logs/overview-pre-undeploy.txt" 2>&1
+                # Allowlist only. A shared Power cluster has other tenants; "e2e" is too wide.
+                # rhoai-data-registry does not match "feast".
+                EXTRA_NS=$(oc get ns -o jsonpath='{range .items[*]}{.metadata.name}{"\n"}{end}' \
+                  | grep -E '^(feast-operator-system|test-ns-feast|test-ns-feast-rest|test-ns-remote-registry|rhoai-data-registry)$' || true)
+                collect_ns_logs "${ARTIFACT_DIR}/test-logs" ${EXTRA_NS}
+                echo "Collected pre-undeploy ns logs under ${ARTIFACT_DIR}/test-logs"
+                du -sh "${ARTIFACT_DIR}/test-logs" "${RESULTS_DIR}" || true
+
+                undeploy
+
+                # Clean summary (no set -x noise): suite status + individual test names.
+                set +x
+                SUMMARY="${RESULTS_DIR}/summary.txt"
+                {
+                  echo "=== Test Suite Results ==="
+                  suite_status() { if [ "$1" -eq 0 ]; then echo PASSED; else echo "FAILED [rc=$1]"; fi; }
+                  echo "  make test-e2e (infra/feast-operator/test/e2e):              $(suite_status $E2E_RC)"
+                  if [ -f "${RESULTS_DIR}/test-e2e.log" ]; then
+                    # Ginkgo v2 -ginkgo.v: spec title, then *_test.go:N, then "• [n seconds]".
+                    # Passed specs do not print [PASS] or [It].
+                    awk '
+                      {
+                        line = $0
+                        gsub(/\033\[[0-9;]*m/, "", line)
+                      }
+                      line ~ /^-{10,}$/ { after_delim = 1; next }
+                      after_delim && line ~ /_test\.go:[0-9]+$/ { spec = prev; after_delim = 0 }
+                      line ~ /^• \[/ {
+                        status = "PASSED"
+                        if (line ~ /FAILED|PANICKED|TIMEDOUT|ABORTED/) status = "FAILED"
+                        else if (line ~ /SKIPPED/) status = "SKIPPED"
+                        if (spec != "") print "    " status "  " spec
+                        spec = ""
+                      }
+                      line ~ /^--- (PASS|FAIL):/ { print "    " line }
+                      line !~ /^[[:space:]]*$/ { prev = line }
+                    ' "${RESULTS_DIR}/test-e2e.log" || true
+                  fi
+                  for suite in registry-rest-api data-registry-api feast-auth-api cross-isolation; do
+                    case "$suite" in
+                      registry-rest-api) rc=$REGISTRY_RC; file=test_registry_rest_api.py ;;
+                      data-registry-api) rc=$DR_API_RC; file=test_data_registry_api.py ;;
+                      feast-auth-api) rc=$FEAST_AUTH_RC; file=test_feast_auth_api.py ;;
+                      cross-isolation) rc=$ISOLATION_RC; file=test_cross_instance_isolation.py ;;
+                    esac
+                    echo "  ${suite} (${file}): $(suite_status $rc)"
+                    if [ -f "${RESULTS_DIR}/${suite}.log" ]; then
+                      # -s can put PASSED/FAILED on the next line, or after other prints.
+                      awk '
+                        function emit(text,    n, i, f, id, status) {
+                          n = split(text, f, /[ \t]+/)
+                          if (f[1] !~ /::/) return
+                          for (i = 1; i <= n; i++) {
+                            if (f[i] ~ /^(PASSED|FAILED|ERROR|SKIPPED|XFAIL|XPASS)$/) status = f[i]
+                          }
+                          if (status != "") print "    " f[1] " " status
+                        }
+                        {
+                          line = $0
+                          gsub(/\033\[[0-9;]*m/, "", line)
+                        }
+                        line ~ /::/ && line ~ /(PASSED|FAILED|ERROR|SKIPPED|XFAIL|XPASS)([ \t]|$)/ {
+                          emit(line)
+                          node = ""
+                          next
+                        }
+                        line ~ /^sdk\/.*::/ { node = line; next }
+                        node != "" && line ~ /^(PASSED|FAILED|ERROR|SKIPPED|XFAIL|XPASS)([ \t]|$)/ {
+                          emit(node " " line)
+                          node = ""
+                        }
+                      ' "${RESULTS_DIR}/${suite}.log" || true
+                    fi
+                  done
+                  echo "=== end Test Suite Results ==="
+                } | tee "${SUMMARY}"
+                set -x
+
+                if [ $E2E_RC -eq 0 ] && [ $REGISTRY_RC -eq 0 ] && [ $DR_API_RC -eq 0 ] && [ $FEAST_AUTH_RC -eq 0 ] && [ $ISOLATION_RC -eq 0 ]; then
+                  echo "success" > "$STATUS_FILE"
+                else
+                  exit 1
+                fi
+            - name: must-gather
+              onError: continue
+              image: quay.io/rhoai/rhoai-task-toolset:go-its
+              env:
+                - name: KUBECONFIG
+                  value: /credentials/kubeconfig
+                - name: ARTIFACT_DIR
+                  value: /workspace/artifacts-dir
+              workingDir: /workspace/source
+              volumeMounts:
+                - name: credentials
+                  mountPath: /credentials
+              script: |
+                # Pre-undeploy logs already under test-logs/ + suite-results/.
+                # Capture any leftover feast/e2e namespaces after undeploy (pass and fail).
+                set +e
+                mkdir -p "${ARTIFACT_DIR}/test-logs-post-undeploy"
+                {
+                  echo "=== cluster overview (post-undeploy) ==="
+                  oc get nodes -o wide
+                  oc get ns
+                  oc get pods -A | grep -iE 'feast|e2e' || true
+                } > "${ARTIFACT_DIR}/test-logs-post-undeploy/overview.txt" 2>&1
+
+                EXTRA_NS=$(oc get ns -o jsonpath='{range .items[*]}{.metadata.name}{"\n"}{end}' \
+                  | grep -E '^(feast-operator-system|test-ns-feast|test-ns-feast-rest|test-ns-remote-registry|rhoai-data-registry)$' || true)
+                for ns in ${EXTRA_NS}; do
+                  oc get ns "${ns}" >/dev/null 2>&1 || continue
+                  out="${ARTIFACT_DIR}/test-logs-post-undeploy/${ns}"
+                  mkdir -p "${out}"
+                  oc get all,cm,pvc,events,featurestore -n "${ns}" -o yaml > "${out}/resources.yaml" 2>/dev/null || true
+                  oc get events -n "${ns}" --sort-by='.lastTimestamp' > "${out}/events.txt" 2>/dev/null || true
+                  oc get pods -n "${ns}" -o name 2>/dev/null | while read -r pod; do
+                    name=$(basename "${pod}")
+                    oc describe -n "${ns}" "${pod}" > "${out}/${name}.describe.txt" 2>/dev/null || true
+                    oc logs -n "${ns}" "${pod}" --all-containers --tail=5000 > "${out}/${name}.log" 2>/dev/null || true
+                    oc logs -n "${ns}" "${pod}" --all-containers --previous --tail=5000 > "${out}/${name}.previous.log" 2>/dev/null || true
+                  done || true
+                done
+                echo "Artifacts ready under ${ARTIFACT_DIR}:"
+                du -sh "${ARTIFACT_DIR}"/* 2>/dev/null || true
+            - name: git-push-artifacts
+              ref:
+                resolver: git
+                params:
+                  - name: url
+                    value: https://github.com/red-hat-data-services/rhoai-konflux-tasks.git
+                  - name: revision
+                    value: main
+                  - name: pathInRepo
+                    value: stepactions/secure-git-push/0.1/secure-git-push.yaml
+              params:
+                - name: source-path
+                  value: /workspace/artifacts-dir
+                - name: repo-path
+                  value: 'opendatahub-io/odh-build-metadata'
+                - name: repo-branch
+                  value: 'ci-artifacts'
+                - name: sparse-file-path
+                  value: 'test-artifacts/docs'
+                - name: dest-path
+                  value: 'test-artifacts/$(context.pipelineRun.name)'
+                - name: pipelinerun-name
+                  value: $(context.pipelineRun.name)
+            - name: check-test-exit-code
+              image: alpine
+              volumeMounts:
+                - name: test-status
+                  mountPath: /test-status
+              script: |
+                STATUS_FILE="/test-status/deploy-and-e2e-status"
+                if ! [ -f "$STATUS_FILE" ] || [ "$(cat "$STATUS_FILE")" != "success" ]; then
+                  echo "Failing pipeline because deploy-and-e2e step failed"
+                  exit 1
+                fi
+                echo "deploy-and-e2e step succeeded"
+
+    finally:
+      # Free the shared cluster for the next run, also when the test failed or
+      # timed out. Only the lock this run holds is removed.
+      - name: release-cluster-lock
+        when:
+          - input: $(tasks.acquire-cluster-lock.status)
+            operator: notin
+            values: ["None"]
+        params:
+          - name: clusterCredentialsSecretRef
+            value: $(params.cluster-kubeconfig-secret)
+          - name: lockNamespace
+            value: $(params.lock-namespace)
+          - name: lockName
+            value: $(params.lock-name)
+        taskSpec:
+          params:
+            - name: clusterCredentialsSecretRef
+              type: string
+            - name: lockNamespace
+              type: string
+            - name: lockName
+              type: string
+          volumes:
+            - name: credentials
+              secret:
+                secretName: $(params.clusterCredentialsSecretRef)
+          steps:
+            - name: release-lock
+              image: quay.io/rhoai/rhoai-task-toolset:go-its
+              env:
+                - name: KUBECONFIG
+                  value: /credentials/kubeconfig
+                - name: LOCK_NS
+                  value: $(params.lockNamespace)
+                - name: LOCK_NAME
+                  value: $(params.lockName)
+                - name: HOLDER
+                  value: $(context.pipelineRun.name)
+              volumeMounts:
+                - name: credentials
+                  mountPath: /credentials
+              script: |
+                #!/bin/bash
+                set -uo pipefail
+                holder=$(oc get configmap "${LOCK_NAME}" -n "${LOCK_NS}" -o jsonpath='{.data.holder}' 2>/dev/null || true)
+                if [ "${holder}" = "${HOLDER}" ]; then
+                  oc delete configmap "${LOCK_NAME}" -n "${LOCK_NS}" --ignore-not-found
+                  echo "Lock ${LOCK_NS}/${LOCK_NAME} released"
+                else
+                  echo "Lock not held by this run (holder: '${holder:-none}'); nothing to release"
+                fi
+
+      # A push has no pull request to comment on, so the artifacts are only
+      # published to OCI.
+      - name: push-ci-artifacts
+        when:
+          - input: $(tasks.deploy-and-test.status)
+            operator: notin
+            values: ["None"]
+        params:
+          - name: oci-artifacts-repo
+            value: $(params.oci-artifacts-repo)
+          - name: artifact-browser-url
+            value: $(params.artifact-browser-url)
+        taskSpec:
+          volumes:
+            - name: odh-registry-secret-volume
+              secret:
+                secretName: odh-registry-secret
+                items:
+                  - key: .dockerconfigjson
+                    path: oci-storage-dockerconfigjson
+          params:
+            - name: oci-artifacts-repo
+              description: oci-artifacts-repo
+            - name: artifact-browser-url
+              type: string
+          steps:
+            - name: pull-ci-artifacts
+              ref:
+                resolver: git
+                params:
+                  - name: url
+                    value: https://github.com/red-hat-data-services/rhoai-konflux-tasks.git
+                  - name: revision
+                    value: main
+                  - name: pathInRepo
+                    value: stepactions/git-clone/0.1/git-clone.yaml
+              params:
+                - name: repo-path
+                  value: 'opendatahub-io/odh-build-metadata'
+                - name: repo-branch
+                  value: 'ci-artifacts'
+                - name: sparse-file-path
+                  value: 'test-artifacts/$(context.pipelineRun.name)'
+                - name: dest-path
+                  value: /workspace/odh-ci-artifacts
+                - name: artifacts-dir-path
+                  value: 'test-artifacts/$(context.pipelineRun.name)'
+            - name: secure-push-oci
+              ref:
+                resolver: git
+                params:
+                  - name: url
+                    value: https://github.com/red-hat-data-services/rhoai-konflux-tasks.git
+                  - name: revision
+                    value: main
+                  - name: pathInRepo
+                    value: stepactions/secure-push-oci/0.1/secure-push-oci.yaml
+              params:
+                - name: workdir-path
+                  value: '/workspace/odh-ci-artifacts/test-artifacts/$(context.pipelineRun.name)'
+                - name: oci-ref
+                  value: $(params.oci-artifacts-repo):$(context.pipelineRun.name)
+                - name: credentials-volume-name
+                  value: odh-registry-secret-volume
+            - name: print-artifact-location
+              image: quay.io/konflux-ci/konflux-test:stable
+              env:
+                - name: OCI_REF
+                  value: $(params.oci-artifacts-repo):$(context.pipelineRun.name)
+                - name: BROWSER_URL
+                  value: $(params.artifact-browser-url)
+              script: |
+                #!/bin/bash
+                echo "Test artifacts: ${OCI_REF}"
+                echo "Browse them at: ${BROWSER_URL}"
+            - name: cleanup-artifacts-from-git
+              ref:
+                resolver: git
+                params:
+                  - name: url
+                    value: https://github.com/red-hat-data-services/rhoai-konflux-tasks.git
+                  - name: revision
+                    value: main
+                  - name: pathInRepo
+                    value: stepactions/cleanup-git-repo/0.1/cleanup-git-repo.yaml
+              params:
+                - name: work-dir
+                  value: '/workspace/odh-ci-artifacts'
+                - name: artifacts-dir-path
+                  value: 'test-artifacts'
+                - name: dir-to-be-deleted
+                  value: '$(context.pipelineRun.name)'
