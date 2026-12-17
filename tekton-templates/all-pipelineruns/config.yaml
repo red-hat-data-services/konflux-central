@@ -5,6 +5,8 @@ guard_only: true
 template_overlays:
   - pipeline_dir: pipelineruns/vllm-cpu
     template_dir: pz-only
+  - pipeline_dir: pipelineruns/notebooks-pz
+    template_dir: pz-only
 publication_branches:
   - main
   - "rhoai-*"
