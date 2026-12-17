@@ -57,7 +57,6 @@
   - name: "red-hat-data-services/vllm-orchestrator-gateway"
   - name: "red-hat-data-services/workbenches"
   - name: "red-hat-data-services/kv-cache-evictor"
-  - name: "red-hat-data-services/notebooks-pz"
 
 - renovate-config: "renovate/llm-d-renovate-distribution.json"
   sync-repositories:
@@ -77,6 +76,8 @@
 - renovate-config: "renovate/notebooks-renovate.json"
   sync-repositories:
   - name: "red-hat-data-services/notebooks"
+    targetFilePath: ".github/renovate.json"
+  - name: "red-hat-data-services/notebooks-pz"
     targetFilePath: ".github/renovate.json"
 
 - renovate-config: "renovate/custom-renovate-distribution.json"
