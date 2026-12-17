@@ -30,7 +30,8 @@
     "default-renovate.json5": [
       "main",
       "rhoai-2.25",
-      "rhoai-3.5"
+      "rhoai-3.5",
+      "rhoai-3.6"
     ],
     "custom-renovate.json5": [
       "rhoai-2.25",
@@ -47,6 +48,7 @@
     ],
     "pipelines-renovate.json5": [
       "main",
+      "rhoai-3.6",
       "rhoai-3.7-ea.1"
     ]
   }
