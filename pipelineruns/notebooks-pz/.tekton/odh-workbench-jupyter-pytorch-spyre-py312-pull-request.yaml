@@ -9,7 +9,7 @@ metadata:
     pipelinesascode.tekton.dev/cancel-in-progress: "true"
     pipelinesascode.tekton.dev/max-keep-runs: "3"
     pipelinesascode.tekton.dev/on-cel-expression: |-
-      konflux_cluster == "stone-prod-p01"
+      konflux_cluster == "stone-prod-p02"
       && (event == "pull_request" || event == "issue_comment")
       && (files.all.exists(p, ! p.matches('^\\.tekton/')) || ".tekton/odh-workbench-jupyter-pytorch-spyre-py312-pull-request.yaml".pathChanged())
   labels:
@@ -49,8 +49,7 @@ spec:
     value: true
   - name: build-platforms
     value:
-    - linux/x86_64
-    - linux-m2xlarge/arm64
+    - linux/ppc64le
   pipelineRef:
     resolver: git
     params:
