@@ -193,7 +193,7 @@ spec:
       - name: url
         value: https://github.com/red-hat-data-services/rhoai-konflux-tasks.git
       - name: revision
-        value: 450f1cfa53a3e701e8e44b44f3dd0c91903bf2f1
+        value: fba5a14f03334094c36c30aec1dfaf9dc5226ae3
       - name: pathInRepo
         value: konflux-tekton-tasks/rhoai-init/0.4/rhoai-init.yaml
   - name: init
@@ -211,7 +211,7 @@ spec:
       - name: name
         value: init
       - name: bundle
-        value: quay.io/konflux-ci/tekton-catalog/task-init:0.4.4@sha256:9abd14a09b1dc5e08a7e7377837b34d8b7562a8ce11900bdd057ab052f0f0707
+        value: quay.io/konflux-ci/tekton-catalog/task-init:0.4.4@sha256:afdfe20be5a7ac3e4e1f621e91944306518921c7bbd74fc5a0699950816369a2
       - name: kind
         value: task
       resolver: bundles
@@ -238,7 +238,7 @@ spec:
       - name: name
         value: git-clone-oci-ta
       - name: bundle
-        value: quay.io/konflux-ci/tekton-catalog/task-git-clone-oci-ta:0.2.6@sha256:63c89cd856aca8ae77f39b7d0158b97540b572ecc794c85f23bb9950f6619939
+        value: quay.io/konflux-ci/tekton-catalog/task-git-clone-oci-ta:0.2.7@sha256:394caefeed9b77976e9faac2dccdd77c999e9d9c27cb4689ed88528e4c3262f8
       - name: kind
         value: task
       resolver: bundles
@@ -374,7 +374,7 @@ spec:
       - name: name
         value: fbc-fips-check-oci-ta
       - name: bundle
-        value: quay.io/konflux-ci/tekton-catalog/task-fbc-fips-check-oci-ta:0.1@sha256:c9a5ad4d58aae1dc887e4dfeb2b4567fb2dfb64dbb7f499381246d7f4743da61
+        value: quay.io/konflux-ci/tekton-catalog/task-fbc-fips-check-oci-ta:0.1@sha256:36f55002db3f5b21150616f393a23945b2e06374912d4bc9c69941f197534937
       - name: kind
         value: task
       resolver: bundles
@@ -645,7 +645,7 @@ spec:
       - name: name
         value: sast-crypto-scan-oci-ta
       - name: bundle
-        value: quay.io/konflux-ci/tekton-catalog/task-sast-crypto-scan-oci-ta:0.4.0@sha256:fc2cf96afbade04a9fa058f70a828c3cb83a8d07c0582fc1075ccddf6a371abb
+        value: quay.io/konflux-ci/tekton-catalog/task-sast-crypto-scan-oci-ta:0.4.0@sha256:143132d80988af674530e38ec74cdf3ddec7f5b0768f07ab6f9fdecef1867812
     params:
     - name: image-digest
       value: $(tasks.build-image-index.results.IMAGE_DIGEST)
@@ -675,7 +675,7 @@ spec:
       - name: url
         value: https://github.com/konflux-ci/tekton-integration-catalog.git
       - name: revision
-        value: 65ee2e58263e2be591338e9522e3d029164344f2
+        value: b2caeb78155448392d614bb330465d9d30099df1
       - name: pathInRepo
         value: tasks/slack-webhook-notification/0.1/slack-webhook-notification.yaml
     when:

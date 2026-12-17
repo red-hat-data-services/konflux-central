@@ -2,6 +2,7 @@ apiVersion: tekton.dev/v1
 kind: PipelineRun
 metadata:
   annotations:
+    rhoai.redhat.com/managed-by: "{{ 'red-hat-data-services/konflux-central' if branch == 'main' else metadata.get('annotations', {}).get('rhoai.redhat.com/managed-by', ABSENT) }}"
     build.appstudio.openshift.io/repo: "{{ _parent }}"
     build.appstudio.redhat.com/commit_sha: "{{ '{{revision}}' }}"
     build.appstudio.redhat.com/target_branch: "{{ '{{target_branch}}' }}"

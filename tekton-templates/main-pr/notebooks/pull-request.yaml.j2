@@ -3,6 +3,7 @@
 # not every change set containing params. tree_dump normalizes the guard below.
 metadata:
   annotations:
+    rhoai.redhat.com/managed-by: "{{ 'red-hat-data-services/konflux-central' if branch == 'main' else metadata.get('annotations', {}).get('rhoai.redhat.com/managed-by', ABSENT) }}"
     pipelinesascode.tekton.dev/on-cel-expression: |-
       {% set conditions = _parent | ensure_cel_selectors({'event': ABSENT, 'target_branch': ABSENT, 'konflux_cluster': ABSENT}) | ensure_cel_tekton_filename(filename) -%}
       {% set trigger -%}

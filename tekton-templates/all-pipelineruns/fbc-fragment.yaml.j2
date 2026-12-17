@@ -6,5 +6,6 @@ spec:
       secretName: "{{ '{{ git_auth_secret }}' }}"
 metadata:
   annotations:
+    rhoai.redhat.com/managed-by: "{{ 'red-hat-data-services/konflux-central' if branch == 'main' else metadata.get('annotations', {}).get('rhoai.redhat.com/managed-by', ABSENT) }}"
     pipelinesascode.tekton.dev/on-cel-expression: |-
       {{ (annotations.get('pipelinesascode.tekton.dev/on-cel-expression') or fail('family routing requires an existing on-cel-expression')) | ensure_cel_selectors({'konflux_cluster': 'stone-prod-p02'}) }}

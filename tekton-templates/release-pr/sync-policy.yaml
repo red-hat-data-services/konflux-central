@@ -1,0 +1,3 @@
+# Explicit rollout opt-in. All other branches remain copy-only.
+prune_enabled_branches:
+  - main

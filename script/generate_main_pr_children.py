@@ -3,7 +3,7 @@
 # requires-python = ">=3.10"
 # dependencies = ["ruamel.yaml", "jinja2", "cel-python", "requests"]
 # ///
-"""Create missing main PR children using the release flow's shared planner.
+"""Create missing main PR children using validate-tekton's shared planner.
 
 Read release parents through Git without checkout. Existing main children remain
 owned by validate-tekton's normal cross-branch update pass, not regenerated.
@@ -44,10 +44,23 @@ def generate(repository, tooling, policy):
     config = load_config(str(policy.resolve()))
     if not config.parent_ref:
         raise ValueError("main PR policy requires parent_ref")
-    # Reuse release generation's seed/field safety policy, with main's templates
-    # and matching rules. Do not enable generation on the cross-branch validator.
-    release = load_config(str(policy.resolve().parent / "release-pr"))
-    config.get_template("pull-request").generate = dict(release.get_template("pull-request").generate)
+    # Main owns its creation settings independently of release PR validation.
+    # Enable the shared planner only in this explicit creation command, never
+    # in the ordinary cross-branch validator's on-disk configuration.
+    config.get_template("pull-request").generate = {
+        "filename": "{component}-pull-request.yaml",
+        "name": "{component}-on-pull-request-{{pull_request_number}}",
+        "inherit_metadata": ["labels", "namespace"],
+        "preserve_annotations": ["pipelinesascode.tekton.dev/on-comment"],
+        "allowed_spec_fields": ["params", "pipelineRef", "taskRunTemplate",
+                                "workspaces", "timeouts", "taskRunSpecs"],
+        "git_pipeline_ref": True,
+        "required_parent_fields": [
+            ["metadata", "labels", "appstudio.openshift.io/component"],
+            ["metadata", "labels", "appstudio.openshift.io/application"],
+            ["metadata", "annotations", "pipelinesascode.tekton.dev/on-cel-expression"],
+        ],
+    }
     yaml = YAML()
     yaml.preserve_quotes = True
     yaml.width = 4096

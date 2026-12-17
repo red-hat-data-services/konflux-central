@@ -2,6 +2,7 @@ apiVersion: tekton.dev/v1
 kind: PipelineRun
 metadata:
   annotations:
+    rhoai.redhat.com/managed-by: red-hat-data-services/konflux-central
     build.appstudio.openshift.io/repo: https://github.com/red-hat-data-services/eval-hub-contrib?rev={{revision}}
     build.appstudio.redhat.com/commit_sha: '{{revision}}'
     build.appstudio.redhat.com/pull_request_number: '{{pull_request_number}}'
@@ -40,6 +41,22 @@ spec:
     value: adapters/promptfoo
   - name: hermetic
     value: true
+  - name: prefetch-input
+    value: |
+      [
+      {
+        "type": "pip",
+        "path": "adapters/promptfoo",
+        "requirements_files": ["requirements-rhoai.txt"],
+        "binary": {
+          "arch": "x86_64,aarch64"
+        }
+      },
+      {
+        "type": "npm",
+        "path": "adapters/promptfoo/prefetch-input/promptfoo-cli"
+      }
+      ]
   - name: rhoai-version
     value: "3.7.0"
 
