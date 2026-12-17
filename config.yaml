@@ -76,6 +76,8 @@
   sync-repositories:
   - name: "red-hat-data-services/notebooks"
     targetFilePath: ".github/renovate.json"
+  - name: "red-hat-data-services/notebooks-pz"
+    targetFilePath: ".github/renovate.json"
 
 - renovate-config: "renovate/custom-renovate-distribution.json"
   sync-repositories:
