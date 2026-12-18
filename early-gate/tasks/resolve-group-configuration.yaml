@@ -143,6 +143,7 @@ spec:
         # Even single-PR mode needs authoritative repository/PR identity.
         # A string-only component map cannot establish whether fallback is safe.
         write_single_components() {
+          COMPONENTS=$(resolve_image_paths "${GITHUB_ORG}" "${REPO_NAME}" "${COMPONENTS}")
           local leader_sha
           leader_sha=$(jq -r '.head.sha // ""' <<< "${PR_DATA:-null}" 2>/dev/null || true)
           jq -c --arg pr "${PR_NUMBER}" --arg sha "${leader_sha}" \
