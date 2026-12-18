@@ -46,6 +46,20 @@ spec:
   - name: build-platforms
     value:
     - linux/ppc64le
+  - name: build-args-file
+    value: jupyter/pytorch-spyre/ubi9-python-3.12/build-args/konflux.spyre.conf
+  - name: build-args
+    value:
+    - RELEASE=3.7
+  - name: prefetch-input
+    value:
+    - path: prefetch-input/rhds
+      type: rpm
+    - path: jupyter/pytorch-spyre/ubi9-python-3.12
+      type: pip
+      binary:
+        arch: "ppc64le"
+      requirements_files: [requirements.spyre.txt]
   pipelineRef:
     resolver: git
     params:
