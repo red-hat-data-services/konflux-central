@@ -422,6 +422,8 @@ spec:
       value: $(params.fallback-source-branch)
     - name: triggering-branch
       value: $(params.triggering-branch)
+    - name: gate-mode
+      value: $(params.gate-mode)
     - name: allowed-orgs
       value: $(params.allowed-child-orgs)
     - name: component-map-url
