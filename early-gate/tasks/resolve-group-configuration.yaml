@@ -143,6 +143,7 @@ spec:
         # Even single-PR mode needs authoritative repository/PR identity.
         # A string-only component map cannot establish whether fallback is safe.
         write_single_components() {
+          COMPONENTS=$(resolve_image_paths "${GITHUB_ORG}" "${REPO_NAME}" "${COMPONENTS}")
           local leader_sha
           leader_sha=$(jq -r '.head.sha // ""' <<< "${PR_DATA:-null}" 2>/dev/null || true)
           jq -c --arg pr "${PR_NUMBER}" --arg sha "${leader_sha}" \
@@ -377,6 +378,52 @@ spec:
 
         validate_operator_pr "${GITHUB_ORG}" "${REPO_NAME}" "${PR_NUMBER}" "${PR_DATA}"
 
+        # Contents API without ref follows the repository default branch, not a PR head.
+        # Parse the simple scalar output-image parameter without requiring a YAML tool.
+        resolve_image_paths() {
+          local org="$1" repo="$2" components="$3" listing component files file image path version
+          listing=$(gh_get "https://api.github.com/repos/${org}/${repo}/contents/.tekton" || true)
+          version="${RHOAI_VERSION#rhoai-}"
+          version="${version//./-}"
+          while IFS= read -r component; do
+            files=$(printf '%s' "$listing" | jq -r --arg c "$component" --arg v "$version" '
+              if type == "array" then
+                [.[] | select(.type == "file") |
+                  select(.name | startswith($c + "-")) |
+                  select(.name | test("-(push|pull-request)\\.ya?ml$"))] |
+                sort_by([ (if (.name | test("-push\\.ya?ml$")) then 0 else 1 end),
+                  (if $v != "" and (.name | contains("-v" + $v + "-")) then 0 else 1 end), .name]) |
+                .[].download_url // empty
+              else empty end' 2>/dev/null || true)
+            path=""
+            while IFS= read -r file; do
+              [[ -n "$file" ]] || continue
+              image=$(gh_get "$file" | awk '
+                /^[[:space:]]*-?[[:space:]]*name:[[:space:]]*output-image/ { found=1; next }
+                found && /^[[:space:]]*value:/ {
+                  sub(/^[[:space:]]*value:[[:space:]]*/, "");
+                  gsub(/^[[:space:]]+|[[:space:]]+$/, "");
+                  c = substr($0, 1, 1);
+                  if ((c == "\"" || c == "\047") && length($0) >= 2 && substr($0, length($0), 1) == c)
+                    $0 = substr($0, 2, length($0) - 2);
+                  print; exit
+                }
+                found && /^[[:space:]]*-?[[:space:]]*name:/ { found=0 }
+              ' || true)
+              if [[ "$image" == quay.io/*:* ]]; then
+                path="${image%:*}"
+                path="${path#quay.io/}"
+                break
+              fi
+            done <<< "$files"
+            if [[ -n "$path" ]]; then
+              components=$(printf '%s' "$components" | jq -c --arg c "$component" --arg p "$path" '.[$c] = $p')
+            else
+              echo "WARNING: .tekton output-image unavailable for ${org}/${repo}/${component}; using map value" >&2
+            fi
+          done < <(printf '%s' "$components" | jq -r 'keys[]')
+          printf '%s' "$components"
+        }
         if [[ -z "${PR_DATA}" ]]; then
           echo "⚠️  WARNING: Failed to fetch PR description from GitHub API" >&2
           echo "   Falling back to single-PR mode" >&2
@@ -482,6 +529,7 @@ spec:
         # Get leader PR components with PR metadata
         LEADER_COMPONENTS=$(operand_components "${GITHUB_ORG}" "${REPO_NAME}")
         if [[ -n "${LEADER_COMPONENTS}" && "${LEADER_COMPONENTS}" != "null" ]]; then
+          LEADER_COMPONENTS=$(resolve_image_paths "${GITHUB_ORG}" "${REPO_NAME}" "${LEADER_COMPONENTS}")
           LEADER_COMPONENTS_WITH_PR=$(echo "${LEADER_COMPONENTS}" | jq -c --arg pr "${PR_NUMBER}" --arg pr_url "https://github.com/${GITHUB_ORG}/${REPO_NAME}/pull/${PR_NUMBER}" --arg sha "$(jq -r ' .head.sha // ""' <<< "${PR_DATA}")" '
             to_entries |
             map({
@@ -583,6 +631,8 @@ spec:
             echo "  ⚠️  Could not read head SHA for ${ORG}/${REPO}#${PR} - the" >&2
             echo "      snapshot policy must re-read this PR before any image can be used." >&2
           fi
+
+          REPO_COMPONENTS=$(resolve_image_paths "${ORG}" "${REPO}" "${REPO_COMPONENTS}")
 
           # Add PR metadata: {"comp1": "path1"} -> {"comp1": {"quay_path": "path1", "pr": "123", "sha": "abc..."}}
           REPO_COMPONENTS_WITH_PR=$(echo "${REPO_COMPONENTS}" | jq -c --arg pr "${PR}" --arg sha "${PR_SHA}" --arg pr_url "${url}" '
