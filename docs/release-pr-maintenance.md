@@ -118,6 +118,37 @@ sides of renames and deletion-only repositories are included. Empty change sets
 skip sync. Cross-repository moves publish independently, not atomically. Git
 history is used only to select affected repositories.
 
+### Shared sync workflow and branch callers
+
+`.github/workflows/sync-pipelineruns.yml` owns the branch's push triggers, path
+filters and manual repository dropdown. Its job calls
+`red-hat-data-services/konflux-central/.github/workflows/reusable-sync-pipelineruns.yml@main`,
+passing `repository` (default `all`), boolean `dry_run` (default `false`), and
+only the named `APP_ID` and `PRIVATE_KEY` secrets. Both workflows grant the
+GitHub token only `contents: read`; publication still uses the existing App token.
+
+The reusable workflow owns matrix setup, component-job concurrency, release
+collision checks, reconciliation and publication. GitHub supplies the caller's
+context: matrix selection uses its event SHA and push `before`, while publication
+uses its latest source branch and the same component target branch. Referencing
+`@main` selects the implementation; it does not make `main` the source or target
+for a release caller. Dry runs still reconcile and create local commits but do
+not push. Concurrency belongs only to the reusable component jobs, not callers.
+
+Main adopts the reusable workflow first. Existing release workflows are unchanged
+until their own caller migration is reviewed. A caller migration alone does not
+adopt ownership or enable pruning; annotation rollout and the exact branch
+allowlist remain separate decisions. EA1 remains copy-only. Dispatch dropdowns
+remain branch-local and continue to be maintained by the repository-list updater.
+
+Updates to the reusable workflow affect every migrated caller through `@main`.
+Helpers and policy already come from `main`, so pinning only workflow YAML would
+not freeze behavior. Review shared changes for all migrated branches. Local
+validation can exercise the candidate YAML and helpers, but an actual `@main`
+call uses the merged implementation; never dispatch a candidate publishing run
+as a way to validate an unmerged implementation. After merging, verify main's
+publication and a fresh manual dry run before migrating EA1.
+
 ### Concurrent and delayed sync runs
 
 Repository selection stays pinned to each triggering event so a later push to a
