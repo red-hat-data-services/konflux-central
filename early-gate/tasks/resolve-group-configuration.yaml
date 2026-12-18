@@ -402,7 +402,11 @@ spec:
                 /^[[:space:]]*-?[[:space:]]*name:[[:space:]]*output-image/ { found=1; next }
                 found && /^[[:space:]]*value:/ {
                   sub(/^[[:space:]]*value:[[:space:]]*/, "");
-                  gsub(/^[[:space:]]+|[[:space:]]+$/, ""); print; exit
+                  gsub(/^[[:space:]]+|[[:space:]]+$/, "");
+                  c = substr($0, 1, 1);
+                  if ((c == "\"" || c == "\047") && length($0) >= 2 && substr($0, length($0), 1) == c)
+                    $0 = substr($0, 2, length($0) - 2);
+                  print; exit
                 }
                 found && /^[[:space:]]*-?[[:space:]]*name:/ { found=0 }
               ' || true)
