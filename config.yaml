@@ -112,3 +112,4 @@
   - name: "red-hat-data-services/openvino_model_server"
   - name: "red-hat-data-services/rhoai-mcp"
   - name: "red-hat-data-services/pipelines-components"
+  - name: "red-hat-data-services/trustyai-service"

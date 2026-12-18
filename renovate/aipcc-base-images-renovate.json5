@@ -24,9 +24,28 @@
       ],
       "datasourceTemplate": "docker",
       "versioningTemplate": "regex:^(?:base-v)?(?<major>\\d+)(?:\\.(?<minor>\\d+)\\.(?<patch>\\d+)(?:-ea\\.(?<prerelease>\\d+))?)?$"
+    },
+    {
+      "customType": "regex",
+      "description": "Track the AIPCC CPU base image in Konflux build arguments",
+      "managerFilePatterns": ["/^\\.konflux\\/base-images\\.conf$/"],
+      "matchStrings": [
+        "(?:^|\\n)CPU_BASE_IMAGE=(?<depName>quay\\.io/aipcc/base-images/[^:@\\s]+):(?<currentValue>latest)@(?<currentDigest>sha256:[a-f0-9]{64})(?:\\r?\\n|$)"
+      ],
+      "datasourceTemplate": "docker"
     }
   ],
   "packageRules": [
+    {
+      "description": "Refresh the pinned digest for the TrustyAI CPU base image",
+      "matchRepositories": ["red-hat-data-services/trustyai-service"],
+      "matchManagers": ["custom.regex"],
+      "matchFileNames": [".konflux/base-images.conf"],
+      "matchPackageNames": ["quay.io/aipcc/base-images/cpu-torch2.13-el9.8"],
+      "matchCurrentValue": "/^latest$/",
+      "allowedVersions": "/^latest$/",
+      "pinDigests": true
+    },
     {
       // The upstream matcher captures a digest as part of currentValue. Let the local matcher handle these pins instead.
       "matchManagers": ["custom.regex"],
