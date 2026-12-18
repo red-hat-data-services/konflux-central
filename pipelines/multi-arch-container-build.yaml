@@ -153,6 +153,10 @@ spec:
     type: string
     default: 'true'
     description: Set to "true" to run the roxctl image scan.
+  - name: skip-checks
+    type: string
+    default: "false"
+    description: Skip checks against built image
   results:
   - description: ""
     name: IMAGE_URL
