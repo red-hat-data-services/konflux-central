@@ -1,0 +1,15 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "github>red-hat-data-services/konflux-central//renovate/argo-workflows-renovate.json5"
+  ],
+  "packageRules": [
+    {
+      "description": "Downstream main receives routine dependency updates through the midstream flow (midstream Renovate, then the daily mid-to-down sync, then the main-to-rhoai auto-merge), so downstream Renovate handles security fixes only. Security rules can force enabled=true, so also deny every version for non-vulnerability updates.",
+      "matchBaseBranches": ["main"],
+      "matchJsonata": ["$not(isVulnerabilityAlert = true)"],
+      "enabled": false,
+      "allowedVersions": "!/.*/"
+    }
+  ]
+}
