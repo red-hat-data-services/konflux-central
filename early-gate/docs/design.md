@@ -505,7 +505,7 @@ processor artifacts after `1h`.
 | Parameter | Default | Description |
 |---|---|---|
 | `operator-repo` | `red-hat-data-services/rhods-operator` | Operator repository to fork and build |
-| `operator-output-image` | `quay.io/rhoai/odh-rhel9-operator` | Image repository, without a tag |
+| `operator-output-image` | *(required)* | Operator image repository, without a tag; must match the early-gate operator Component |
 | `operator-source-branch` | `main` | Fork source when the group includes the operator repo |
 | `fallback-source-branch` | `stable` | Fork source when the leader PR cannot be read |
 | `build-check-name` | `odh-operator-eg-on-push` | Name of the PaC check-run to watch |

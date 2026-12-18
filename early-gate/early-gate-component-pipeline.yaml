@@ -45,8 +45,7 @@ spec:
   # --- Operator build ---
   - name: operator-output-image
     type: string
-    default: "quay.io/rhoai/odh-rhel9-operator"
-    description: "Image repository for the operator build, without a tag; the tag is derived from what operator-processor pushed"
+    description: "Image repository for the operator build, without a tag; configure it to match the early-gate operator Component"
   - name: fallback-source-branch
     type: string
     default: "stable"
@@ -86,7 +85,7 @@ spec:
     # the Component. Confirm this string when the Component is created - a mismatch
     # does not fail, it waits out build-timeout-minutes on a check-run that never
     # appears. The Component must be a dedicated early-gate one pushing to
-    # quay.io/rhoai/odh-rhel9-operator under early-gate tags.
+    # the configured operator-output-image under early-gate tags.
     default: "rhods-operator-eg-on-push"
     description: "Name of the PaC check-run to watch."
   - name: operator-push-pipeline-path
@@ -534,6 +533,8 @@ spec:
           value: /var/workdir/snapshot/snapshot.json
         - name: GATE_DATA
           value: $(workspaces.gate-data.path)
+        - name: OPERATOR_OUTPUT_IMAGE
+          value: $(params.operator-output-image)
         - name: PR_AUTHOR
           valueFrom:
             fieldRef:
@@ -565,8 +566,9 @@ spec:
           while IFS= read -r row; do
               COMPONENT_NAME=$(echo "$row" | base64 -d | jq -r '.key')
               IMAGE=$(jq -r --arg component_name "${COMPONENT_NAME}" '.[$component_name].image' <<< "${SNAPSHOT}")
-              # Match the odh-operator-v3-N family, not a literal; the image check pins it
-              if [[ "${COMPONENT_NAME}" =~ ^odh-operator-v3-[0-9]+$ ]] && [[ "${IMAGE}" == "quay.io/rhoai/odh-rhel9-operator"* ]]; then
+              # Match the odh-operator-v3-N family and the configured image repository.
+              if [[ "${COMPONENT_NAME}" =~ ^odh-operator-v3-[0-9]+$ ]] &&
+                 [[ "${IMAGE}" == "${OPERATOR_OUTPUT_IMAGE}"@* || "${IMAGE}" == "${OPERATOR_OUTPUT_IMAGE}":* ]]; then
                   SNAPSHOT_CONTAINS_ODH_OPERATOR=true
               fi
               GIT_COMMIT=$(jq -r --arg component_name "${COMPONENT_NAME}" '.[$component_name]."git.commit"' <<< "${SNAPSHOT}")
