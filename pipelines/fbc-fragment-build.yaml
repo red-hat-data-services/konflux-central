@@ -203,7 +203,7 @@ spec:
           - name: name
             value: init
           - name: bundle
-            value: quay.io/konflux-ci/tekton-catalog/task-init:0.4.3@sha256:63a1e7c6828eea5c691fc3dc198a046aa576cc47ab2486d012cf52e8f1e345b3
+            value: quay.io/konflux-ci/tekton-catalog/task-init:0.4.4@sha256:1037ff844838aacfde4095cee1d1c87ebe77509d921e29d655503dd31e8945e1
           - name: kind
             value: task
         resolver: bundles
@@ -232,7 +232,7 @@ spec:
           - name: name
             value: git-clone-oci-ta
           - name: bundle
-            value: quay.io/konflux-ci/tekton-catalog/task-git-clone-oci-ta:0.2.6@sha256:0c1d60aa0dac578499491fdd69853052c68578c91a551b0fe6ae49d633c72357
+            value: quay.io/konflux-ci/tekton-catalog/task-git-clone-oci-ta:0.2.7@sha256:caceec8ef86520059d7ab86b283df07421b47f43071cb5b7c9a43419a74104c9
           - name: kind
             value: task
         resolver: bundles
@@ -414,7 +414,7 @@ spec:
           - name: name
             value: fbc-fips-prepare-oci-ta
           - name: bundle
-            value: quay.io/konflux-ci/tekton-catalog/task-fbc-fips-prepare-oci-ta:0.1@sha256:eda93b4d7e9f40cd83ddaaaca596b41e6fd91779c3f1c74d6682d9b74ed1a6dc
+            value: quay.io/konflux-ci/tekton-catalog/task-fbc-fips-prepare-oci-ta:0.1@sha256:8c3f3daf80e913d226864749d0831334533713a05acb520156be84d2420ffcd2
           - name: kind
             value: task
       when:
@@ -447,7 +447,7 @@ spec:
           - name: name
             value: fbc-fips-check-matrix-based-oci-ta
           - name: bundle
-            value: quay.io/konflux-ci/tekton-catalog/task-fbc-fips-check-matrix-based-oci-ta:0.1@sha256:5811e639b019b925c27002188d7e32ec93825da70224ec83c46c6a3f0c0800d8
+            value: quay.io/konflux-ci/tekton-catalog/task-fbc-fips-check-matrix-based-oci-ta:0.1@sha256:3129246d85b83379b6ebc6a073fa4c350342638f2915e65c0fdff47025d9a882
           - name: kind
             value: task
     - name: sast-shell-check
@@ -489,7 +489,7 @@ spec:
           - name: name
             value: sast-unicode-check-oci-ta
           - name: bundle
-            value: quay.io/konflux-ci/tekton-catalog/task-sast-unicode-check-oci-ta:0.4.3@sha256:05d88ac71e33569a70e631806980931e489dd64f3baca590464cecd9b908be6d
+            value: quay.io/konflux-ci/tekton-catalog/task-sast-unicode-check-oci-ta:0.4.4@sha256:84005fd5ee61582149538ced1e87d9a8cfc35e2305dbf3956d9c670441b5bd24
           - name: kind
             value: task
         resolver: bundles
@@ -682,7 +682,7 @@ spec:
           - name: name
             value: fbc-inject-lifecycle-oci-ta
           - name: bundle
-            value: quay.io/konflux-ci/tekton-catalog/task-fbc-inject-lifecycle-oci-ta:0.1@sha256:8c9d713ed58610519c3eafde4ff4d80d79af9852bdb8a9b9b4f9661d15655e63
+            value: quay.io/konflux-ci/tekton-catalog/task-fbc-inject-lifecycle-oci-ta:0.1@sha256:1daf53d8d2852f64c5aeaa88f91dda733a0dc4ce00c580a9c281d8e0f7743385
       params:
         - name: DOCKERFILE
           value: $(params.dockerfile)
@@ -699,6 +699,30 @@ spec:
             - $(params.build-args[*])
       runAfter:
         - clone-repository
+    - name: sast-crypto-scan
+      taskRef:
+        resolver: bundles
+        params:
+          - name: kind
+            value: task
+          - name: name
+            value: sast-crypto-scan-oci-ta
+          - name: bundle
+            value: quay.io/konflux-ci/tekton-catalog/task-sast-crypto-scan-oci-ta:0.4.0@sha256:1cfbc5ec3a1a7f0c29a7d233bb09fcd6b1ab4f115fc1e53e0d8f0fadcc9a72b2
+      params:
+        - name: image-digest
+          value: $(tasks.build-image-index.results.IMAGE_DIGEST)
+        - name: image-url
+          value: $(tasks.build-image-index.results.IMAGE_URL)
+        - name: SOURCE_ARTIFACT
+          value: $(tasks.prefetch-dependencies.results.SOURCE_ARTIFACT)
+      runAfter:
+        - build-image-index
+      when:
+        - input: $(params.skip-checks)
+          operator: in
+          values:
+            - "false"
   finally:
     - name: send-slack-notification
       params:
