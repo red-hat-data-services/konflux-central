@@ -87,7 +87,7 @@ spec:
     value: "red-hat-data-services/rhods-operator"
   # Omit rhoai-version: the pipeline discovers the highest downstream rhoai-X.Y.
   - name: konflux-central-revision
-    value: main
+    value: e86e4033214e1c80c4c8f6727bd12b0c5e272e75
   # enable-group-snapshot used to be set to "false" here, because the snapshot
   # block could not complete: generate-snapshot resolved digests through the
   # anonymous Quay API against a private quay.io/rhoai, and
