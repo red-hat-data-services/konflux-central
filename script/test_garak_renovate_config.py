@@ -62,7 +62,10 @@ class GarakConfigTests(unittest.TestCase):
         config = json.loads((ROOT / POLICY).read_text())
         self.assertEqual(
             config["extends"],
-            ["github>konflux-ci/mintmaker-presets:refresh-rpm-lockfiles"],
+            [
+                "github>konflux-ci/mintmaker-presets:refresh-rpm-lockfiles",
+                "github>red-hat-data-services/konflux-central//renovate/release-branch-language-freeze.json5",
+            ],
         )
         for key in [
             "enabledManagers",

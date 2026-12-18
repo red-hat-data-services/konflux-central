@@ -1,0 +1,88 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": "Block language package updates on downstream release branches. MintMaker reads this from the default branch and applies it to each component branch. OSV security rules are appended after user rules and force enabled=true, so the nested rule runs again afterwards and denies every version. Dockerfile, RPM, and custom.regex updates stay enabled.",
+  "packageRules": [
+    {
+      "description": "No language package updates on downstream release branches",
+      "matchBaseBranches": ["/^rhoai-/"],
+      "matchManagers": [
+        "bundler",
+        "bun",
+        "bun-version",
+        "cargo",
+        "deps-edn",
+        "github-actions",
+        "gomod",
+        "gradle",
+        "gradle-wrapper",
+        "kotlin-script",
+        "leiningen",
+        "maven",
+        "maven-wrapper",
+        "meteor",
+        "nodenv",
+        "npm",
+        "nvm",
+        "pep621",
+        "pep723",
+        "pip-compile",
+        "pip_requirements",
+        "pip_setup",
+        "pipenv",
+        "poetry",
+        "pre-commit",
+        "pyenv",
+        "ruby-version",
+        "runtime-version",
+        "sbt",
+        "scalafmt",
+        "setup-cfg"
+      ],
+      "enabled": false,
+      "allowedVersions": "!/.*/",
+      "packageRules": [
+        {
+          "description": "Re-apply after OSV vulnerability rules. Those rules are appended later and force the dependency back on.",
+          "matchBaseBranches": ["/^rhoai-/"],
+          "matchManagers": [
+            "bundler",
+            "bun",
+            "bun-version",
+            "cargo",
+            "deps-edn",
+            "github-actions",
+            "gomod",
+            "gradle",
+            "gradle-wrapper",
+            "kotlin-script",
+            "leiningen",
+            "maven",
+            "maven-wrapper",
+            "meteor",
+            "nodenv",
+            "npm",
+            "nvm",
+            "pep621",
+            "pep723",
+            "pip-compile",
+            "pip_requirements",
+            "pip_setup",
+            "pipenv",
+            "poetry",
+            "pre-commit",
+            "pyenv",
+            "ruby-version",
+            "runtime-version",
+            "sbt",
+            "scalafmt",
+            "setup-cfg"
+          ],
+          "force": {
+            "enabled": false,
+            "allowedVersions": "!/.*/"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,7 +1,8 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": [
-    "github>konflux-ci/mintmaker-presets:refresh-rpm-lockfiles"
+    "github>konflux-ci/mintmaker-presets:refresh-rpm-lockfiles",
+    "github>red-hat-data-services/konflux-central//renovate/release-branch-language-freeze.json5"
   ],
   "automerge": true,
   "automergeType": "pr",
