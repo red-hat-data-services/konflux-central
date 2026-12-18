@@ -1,0 +1,59 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "github>red-hat-data-services/konflux-central//renovate/default-renovate.json5",
+    "github>red-hat-data-services/konflux-central//renovate/aipcc-base-images-renovate.json5"
+  ],
+  // Everything kserve gets today (Dockerfile digests, RPMs, AIPCC base images) plus Go.
+  "enabledManagers": ["dockerfile", "rpm", "rpm-lockfile", "custom.regex", "gomod"],
+  // Check each scanned branch against OSV instead of relying only on main's GitHub alerts.
+  "osvVulnerabilityAlerts": true,
+  "vulnerabilityAlerts": {
+    // Combine all Go security fixes into one PR per release branch, covering
+    // every tracked go.mod (root and kserve-module).
+    "groupName": "Go security updates",
+    "separateMajorMinor": false
+  },
+  "gomod": {
+    // Only track the two downstream-product modules. qpext and
+    // kernelcache/mcv are not downstream products yet; install/go.mod is just
+    // an exclusion marker with no dependencies.
+    "managerFilePatterns": ["^go.mod$", "^kserve-module/go.mod$"],
+    // Keep update branches distinct across the supported release branches.
+    "additionalBranchPrefix": "{{baseBranch}}/",
+    "postUpdateOptions": ["gomodTidy"],
+    // Human merges after CI passes.
+    "automerge": false,
+    "ignoreTests": false,
+    "packageRules": [
+      {
+        // Cover transitive dependencies (e.g. golang.org/x/crypto) so CVEs in
+        // indirect dependencies update go.sum too.
+        "matchDepTypes": ["indirect"],
+        "enabled": true
+      },
+      {
+        // Suppress routine Go updates; only recognized vulnerability fixes proceed.
+        "matchJsonata": ["$not(isVulnerabilityAlert = true)"],
+        "enabled": false
+      },
+      {
+        // Never let a security fix jump a major version (k8s.io skew risk).
+        "matchUpdateTypes": ["major"],
+        "enabled": false
+      },
+      {
+        // The go directive tracks the go-toolset in Dockerfile.konflux — manual.
+        "matchPackageNames": ["go"],
+        "enabled": false
+      },
+      {
+        // Let Go dependency changes reach main through the odh sync instead.
+        // Vulnerability rules force enabled=true, so also deny every version.
+        "matchBaseBranches": ["main"],
+        "enabled": false,
+        "allowedVersions": "!/.*/"
+      }
+    ]
+  }
+}
