@@ -1,5 +1,4 @@
 {
-  "_comment": "Image paths are resolved at runtime from each component repo's .tekton PipelineRun YAML output-image parameter. This file is used only as a component name registry (repo → component names). See RHAI-151437.",
   "MLServer": {
     "odh-mlserver-cuda": "IMAGE_FROM_TEKTON",
     "odh-mlserver": "IMAGE_FROM_TEKTON"
@@ -177,6 +176,9 @@
     "odh-workbench-jupyter-trustyai-cpu-py312": "IMAGE_FROM_TEKTON",
     "odh-workbench-codeserver-minimal-cpu-py312": "IMAGE_FROM_TEKTON",
     "odh-workbench-jupyter-universal-cpu-py312": "IMAGE_FROM_TEKTON"
+  },
+  "notebooks-pz": {
+    "odh-workbench-jupyter-pytorch-spyre-py312": "IMAGE_FROM_TEKTON"
   },
   "odh-cli": {
     "odh-cli": "IMAGE_FROM_TEKTON"
