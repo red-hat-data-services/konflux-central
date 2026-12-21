@@ -35,6 +35,9 @@ def test_sot_loads_and_has_required_keys():
     assert "presets" in data
     for name in (
         "default-renovate.json5",
+        "data-science-pipelines-renovate.json5",
+        "data-science-pipelines-operator-renovate.json5",
+        "argo-workflows-renovate.json5",
         "custom-renovate.json5",
         "ogx-renovate.json5",
         "pipelines-renovate.json5",
@@ -42,6 +45,18 @@ def test_sot_loads_and_has_required_keys():
         assert name in data["presets"]
         assert isinstance(data["presets"][name], list)
         assert data["presets"][name]
+
+
+def test_aipipelines_presets_exclude_main():
+    data = json5.loads(SOT.read_text(encoding="utf-8"))
+    # Downstream main is sync-fed and MintMaker's forced
+    # vulnerabilityAlerts.enabled=true would open security PRs there.
+    for name in (
+        "data-science-pipelines-renovate.json5",
+        "data-science-pipelines-operator-renovate.json5",
+        "argo-workflows-renovate.json5",
+    ):
+        assert "main" not in data["presets"][name]
 
 
 def test_ea_branches_only_on_pipelines():

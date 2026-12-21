@@ -20,6 +20,9 @@ on:
           - odh-dashboard-renovate-distribution.json
           - spark-operator-renovate-distribution.json
           - garak-renovate.json
+          - data-science-pipelines-renovate-distribution.json
+          - data-science-pipelines-operator-renovate-distribution.json
+          - argo-workflows-renovate-distribution.json
 
 jobs:
 

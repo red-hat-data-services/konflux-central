@@ -33,6 +33,24 @@
       "rhoai-3.5",
       "rhoai-3.6"
     ],
+    // No main for the AI Pipelines components: downstream main is sync-fed
+    // and MintMaker's forced vulnerabilityAlerts.enabled=true would open
+    // security PRs there.
+    "data-science-pipelines-renovate.json5": [
+      "rhoai-2.25",
+      "rhoai-3.5",
+      "rhoai-3.6"
+    ],
+    "data-science-pipelines-operator-renovate.json5": [
+      "rhoai-2.25",
+      "rhoai-3.5",
+      "rhoai-3.6"
+    ],
+    "argo-workflows-renovate.json5": [
+      "rhoai-2.25",
+      "rhoai-3.5",
+      "rhoai-3.6"
+    ],
     "custom-renovate.json5": [
       "rhoai-2.25",
       "rhoai-3.3",

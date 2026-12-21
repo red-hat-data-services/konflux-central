@@ -1,0 +1,113 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  // Extends use absolute github> references to match the existing
+  // convention and to work with the dry-run, which mounts this file as
+  // .github/renovate.json where Renovate rejects relative references.
+  "extends": [
+    "github>red-hat-data-services/konflux-central//renovate/default-renovate.json5"
+  ],
+  // Downstream main is NOT scanned: it is sync-fed (midstream Dependabot →
+  // daily mid-to-down sync → main-to-rhoai auto-merge), and MintMaker's
+  // base config forces vulnerabilityAlerts.enabled=true into the generated
+  // OSV rules, which no packageRule can override — so scanning main would
+  // let security PRs open there. Maintained by apply-base-branches.py via
+  // renovate/base-branches.json5 (GA branches added post-code-freeze).
+  "baseBranches": ["rhoai-2.25", "rhoai-3.5", "rhoai-3.6"],
+  // Check each scanned branch against OSV.
+  "osvVulnerabilityAlerts": true,
+  // Never ignore CI checks before automerge, for any manager — this
+  // overrides the preset's top-level ignoreTests/automerge for the preset's
+  // own managers (dockerfile, rpm, rpm-lockfile) too, not just the ones
+  // enabled per component below.
+  "ignoreTests": false,
+  "platformAutomerge": false,
+  // enabledManagers replaces (not merges with) the preset's list, so repeat
+  // the preset managers plus this component's own. Two coverages are
+  // intentionally not carried over: the nix manager from the replaced
+  // midstream Renovate config (it only maintained the dev-environment
+  // flake.lock), and the pip_requirements coverage inherited from midstream
+  // Dependabot (docs build dependencies only) — nothing RHOAI ships depends
+  // on either.
+  "enabledManagers": [
+    "dockerfile",
+    "rpm",
+    "rpm-lockfile",
+    "custom.regex",
+    "gomod",
+    "github-actions"
+  ],
+  "packageRules": [
+    {
+      // The preset's dockerfile manager block sets ignoreTests: true at the
+      // manager level, which beats this config's top-level override. This
+      // rule restores check-gated automerge for the preset's own managers.
+      "matchManagers": ["dockerfile", "rpm", "rpm-lockfile", "custom.regex"],
+      "ignoreTests": false,
+      "platformAutomerge": false
+    },
+    {
+      // Major updates: one PR each, human review, never automerged. This
+      // also holds for major security fixes: the fork's separateMajorMinor
+      // puts majors in a "major-" prefixed group branch rather than the
+      // minor/patch one, and separateMultipleMajor in the manager blocks
+      // below splits different major versions onto separate branches.
+      // vulnerabilityAlerts deliberately does NOT set "enabled": true (as
+      // model-registry does) — MintMaker's base config forces enabled
+      // regardless, which is why main is excluded from baseBranches above.
+      "matchUpdateTypes": ["major"],
+      "automerge": false
+    },
+    {
+      // Include transitive Go dependencies; lockfiles are updated. Lives in
+      // the top-level rules BEFORE the branch restrictions: manager-level
+      // packageRules merge after the top-level ones and would otherwise
+      // override the disables below for indirect deps.
+      "matchManagers": ["gomod"],
+      "matchDepTypes": ["indirect"],
+      "enabled": true
+    },
+    {
+      // z-stream branches: security fixes only, scoped to the component
+      // managers (gomod, github-actions). The preset's own
+      // managers (dockerfile, rpm, rpm-lockfile) stay enabled: digest
+      // refreshes and ordinary RPM updates must continue on every branch.
+      // The generated OSV rules do not force enabled, so enabled=false
+      // blocks all non-security updates here — including the indirect deps
+      // enabled above, since this later rule wins.
+      "matchManagers": ["gomod", "github-actions"],
+      "matchBaseBranches": ["/^rhoai-.*/"],
+      "matchJsonata": ["$not(isVulnerabilityAlert = true)"],
+      "enabled": false
+    }
+  ],
+  "gomod": {
+    "additionalBranchPrefix": "{{baseBranch}}/",
+    "postUpdateOptions": ["gomodTidy"],
+    "automerge": true,
+    "ignoreTests": false,
+    // Merge only after all checks pass, including non-required ones.
+    "platformAutomerge": false,
+    // MintMaker's Renovate accepts vulnerabilityAlerts at manager level
+    // (stock Renovate rejects it). The generated OSV rules are appended
+    // after all packageRules and force the vulnerabilityAlerts settings —
+    // with the fork's default groupName: null overriding any packageRules
+    // grouping — so per-manager security grouping is configured here.
+    // Mirrors model-registry's pip blocks.
+    "vulnerabilityAlerts": {
+      "groupName": "Go security updates",
+      // Different major versions get separate security group branches;
+      // without this, two major security fixes would share one PR.
+      "separateMultipleMajor": true
+    }
+  },
+  "github-actions": {
+    "additionalBranchPrefix": "{{baseBranch}}/",
+    "automerge": true,
+    "ignoreTests": false,
+    "platformAutomerge": false,
+    "vulnerabilityAlerts": {
+      "groupName": "GitHub Actions security updates",
+      "separateMultipleMajor": true
+    }
+  }
+}
