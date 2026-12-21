@@ -56,7 +56,7 @@
   "eval-hub-contrib": {
     "odh-eval-hub-inspectai": "IMAGE_FROM_TEKTON",
     "odh-eval-hub-lighteval": "IMAGE_FROM_TEKTON",
-    "odh-eval-hub-promptfoo": "rhoai/odh-eval-hub-promptfoo-rhel9"
+    "odh-eval-hub-promptfoo": "IMAGE_FROM_TEKTON"
   },
   "feast": {
     "odh-feast-operator": "IMAGE_FROM_TEKTON",
