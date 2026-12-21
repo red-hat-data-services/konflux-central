@@ -1335,7 +1335,7 @@ spec:
                 print("WARNING: fallback build diagnostics unavailable; retaining the snapshot report.", file=sys.stderr)
 
     - name: create-trusted-artifact
-      image: quay.io/redhat-appstudio/build-trusted-artifacts:latest@sha256:81c4864dae6bb11595f657be887e205262e70086a05ed16ada827fd6391926ac
+      image: quay.io/konflux-ci/build-trusted-artifacts:latest@sha256:7b4f5bbf8b8aa663beaf18bfef4fd16ba1cb5ce846d1fc776a64b312c52ee28c
       args:
       - create
       - --store
@@ -1344,5 +1344,3 @@ spec:
       env:
       - name: IMAGE_EXPIRES_AFTER
         value: $(params.ociArtifactExpiresAfter)
-      - name: ORAS_OPTIONS
-        value: "--config /dev/null:application/vnd.oci.empty.v1+json"
