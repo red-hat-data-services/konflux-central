@@ -333,12 +333,59 @@ spec:
                 }
                 trap undeploy EXIT
 
+                # Leftovers from earlier runs on the shared cluster. The Feast tests
+                # hardcode these namespace names and fail if one already exists.
+                TEST_NAMESPACES="test-ns-feast test-ns-remote-registry test-ns-feast-rest rhoai-data-registry"
+                wait_ns_gone() {
+                  local ns="$1" timeout="$2" waited=0
+                  while oc get ns "${ns}" >/dev/null 2>&1; do
+                    [ "${waited}" -ge "${timeout}" ] && return 1
+                    sleep 10
+                    waited=$((waited + 10))
+                  done
+                  return 0
+                }
+                # Runs while the operator is up, so it can clear the FeatureStore
+                # finalizers (they remove cluster-wide ClusterRoles). Finalizers are
+                # stripped only if a namespace is still stuck after 5 minutes.
+                cleanup_test_namespaces() {
+                  local ns fs left=""
+                  for ns in ${TEST_NAMESPACES}; do
+                    oc get ns "${ns}" >/dev/null 2>&1 || continue
+                    echo "Removing leftover namespace ${ns}"
+                    oc delete featurestore --all -n "${ns}" --wait=false --ignore-not-found || true
+                    oc delete ns "${ns}" --wait=false --ignore-not-found || true
+                  done
+                  for ns in ${TEST_NAMESPACES}; do
+                    wait_ns_gone "${ns}" 300 && continue
+                    echo "Namespace ${ns} is still terminating after 5m; removing FeatureStore finalizers"
+                    for fs in $(oc get featurestore -n "${ns}" -o name 2>/dev/null); do
+                      oc patch -n "${ns}" "${fs}" --type=merge -p '{"metadata":{"finalizers":null}}' || true
+                    done
+                    wait_ns_gone "${ns}" 180 || left="${left} ${ns}"
+                  done
+                  if [ -n "${left}" ]; then
+                    for ns in ${left}; do
+                      oc get ns "${ns}" -o jsonpath='{.metadata.name}{": "}{.status.conditions}{"\n"}' || true
+                    done
+                    echo "ERROR: could not remove leftover namespaces:${left}"
+                    return 1
+                  fi
+                  return 0
+                }
+
                 export RUN_ON_OPENSHIFT_CI=true
                 echo "Feature Store Operator E2E test run (shared Power cluster)"
                 cd infra/feast-operator
+                # A namespace that is still being deleted rejects new objects.
+                if [ -n "$(oc get ns feast-operator-system -o jsonpath='{.metadata.deletionTimestamp}' 2>/dev/null)" ]; then
+                  echo "feast-operator-system is still terminating; waiting up to 5m"
+                  wait_ns_gone feast-operator-system 300
+                fi
                 make install
                 make deploy IMG="${FEAST_OPERATOR_CONTROLLER_IMAGE}" FS_IMG="${FEAST_FEATURE_SERVER_IMAGE}" KRBP_IMG="${KRBP_IMG}"
                 oc wait --for condition=Available -n feast-operator-system deployment feast-operator-controller-manager --timeout=10m
+                cleanup_test_namespaces
 
                 E2E_RC=0
                 REGISTRY_RC=0
