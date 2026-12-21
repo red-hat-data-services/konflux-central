@@ -47,6 +47,8 @@ spec:
       - linux/arm64
       - linux/s390x
       - linux/ppc64le
+  - name: rhel-subscription-activation-key
+    value: rhel-subscription-activation-key-rhoai-devops-for-notebooks-rhel9-6
   # - name: prefetch-input
   #   value: |
   #   [{"type": "gomod"}, {"type": "rpm"}]
