@@ -338,6 +338,23 @@ spec:
           fi
         }
 
+        # File contents through the Contents API, never through download_url.
+        # raw.githubusercontent.com answers 404 - not 401 - when it will not
+        # accept the Authorization header, and App installation tokens and
+        # fine-grained PATs are both rejected there. A 404 body is
+        # indistinguishable from a missing file, so the caller silently treats a
+        # rejected credential as "no .tekton" and keeps whatever the component
+        # map holds. api.github.com accepts every token type and answers 401,
+        # which at least cannot be mistaken for an absent file.
+        gh_get_file() {
+          if [[ -n "${AUTH_SCHEME}" ]]; then
+            curl -sS -H "Accept: application/vnd.github.raw" \
+                 -H "Authorization: ${AUTH_SCHEME} ${GITHUB_TOKEN}" "$1" || true
+          else
+            curl -sS -H "Accept: application/vnd.github.raw" "$1" || true
+          fi
+        }
+
         # Exempting the operator's prebuilt image must not exempt its PR identity.
         # Block 1 forks a configured source branch, so bind an open PR to that
         # repository/branch/commit before removing it from operand requirements.
@@ -381,24 +398,71 @@ spec:
         # Contents API without ref follows the repository default branch, not a PR head.
         # Parse the simple scalar output-image parameter without requiring a YAML tool.
         resolve_image_paths() {
-          local org="$1" repo="$2" components="$3" listing component files file image path version
-          listing=$(gh_get "https://api.github.com/repos/${org}/${repo}/contents/.tekton" || true)
+          local org="$1" repo="$2" components="$3" listing component base files file body image path version ref
+          local -a listings=()
           version="${RHOAI_VERSION#rhoai-}"
           version="${version//./-}"
+          # The Contents API without a ref follows the default branch, and RHOAI
+          # components keep their per-release .tekton on the release branch:
+          # rhods-operator has three matching files on rhoai-3.7 and none on main,
+          # while kserve's only match is on its default branch. So collect every
+          # branch that has a .tekton and let each component pick the first one
+          # that actually holds its file - stopping at the first branch that
+          # merely has the directory would strand the components whose file lives
+          # elsewhere. Reading the default branch alone leaves 17 of 150
+          # components underivable; this leaves 6, and those 6 are map entries
+          # with no build pipeline on any branch.
+          for ref in "?ref=${RHOAI_VERSION}" "?ref=${RHOAI_VERSION%-ea.*}" "?ref=stable" ""; do
+            listing=$(gh_get "https://api.github.com/repos/${org}/${repo}/contents/.tekton${ref}" || true)
+            if [[ "$(printf '%s' "$listing" | jq -r 'type' 2>/dev/null)" == "array" ]]; then
+              listings+=("$listing")
+            fi
+          done
           while IFS= read -r component; do
-            files=$(printf '%s' "$listing" | jq -r --arg c "$component" --arg v "$version" '
-              if type == "array" then
-                [.[] | select(.type == "file") |
-                  select(.name | startswith($c + "-")) |
-                  select(.name | test("-(push|pull-request)\\.ya?ml$"))] |
-                sort_by([ (if (.name | test("-push\\.ya?ml$")) then 0 else 1 end),
-                  (if $v != "" and (.name | contains("-v" + $v + "-")) then 0 else 1 end), .name]) |
-                .[].download_url // empty
-              else empty end' 2>/dev/null || true)
+            # Component names carry the release suffix - the map keys are bare and
+            # the suffix is reattached at run time - but .tekton filenames outside
+            # the release branches do not: the file behind
+            # odh-openshell-cli-v3-7-ea-1 is odh-openshell-cli-pull-request.yaml.
+            # Match the bare name and let the suffix be optional, which covers both
+            # that and the release branches' own
+            # odh-workbench-jupyter-minimal-rocm-py312-v3-7-ea-1-push.yaml.
+            base="${component%-v${version}}"
+            files=""
+            for listing in "${listings[@]}"; do
+              files=$(printf '%s' "$listing" | jq -r --arg c "$base" --arg v "$version" '
+                if type == "array" then
+                  [.[] | select(.type == "file") |
+                    select(.name | startswith($c + "-")) |
+                    select((.name[($c | length) + 1:]) |
+                      test("^(on-)?(v[0-9][0-9a-z.-]*-)?(push|pull-request)\\.ya?ml$"))] |
+                  sort_by([ (if (.name | test("pull-request\\.ya?ml$")) then 0 else 1 end),
+                    (if $v != "" and (.name | contains("-v" + $v + "-")) then 0 else 1 end), .name]) |
+                  .[].url // empty
+                else empty end' 2>/dev/null || true)
+              [[ -n "$files" ]] && break
+            done
             path=""
             while IFS= read -r file; do
               [[ -n "$file" ]] || continue
-              image=$(gh_get "$file" | awk '
+              body=$(gh_get_file "$file")
+              # Accept the file only if it declares this exact component. The
+              # filename is a guess; appstudio.openshift.io/component is the
+              # authoritative name, and it is what distinguishes the two release
+              # lines that coexist in these repositories:
+              #
+              #   dev, stable, main, rhoai-3.7-ea.1 -> odh-core-bff-v3-7-ea-1
+              #   rhoai-3.7                         -> odh-core-bff-v3-7
+              #
+              # Without this check, a component with no pipeline on the ea.1 line
+              # silently derives its image from the 3.7 line instead - a valid
+              # path for the wrong release, which is worse than not resolving.
+              # It also makes prefix collisions impossible: odh-dashboard can no
+              # longer pick up odh-dashboard-operator-e2e's file.
+              if ! printf '%s' "$body" \
+                   | grep -qE "appstudio\.openshift\.io/component:[[:space:]]*${component}[[:space:]]*$"; then
+                continue
+              fi
+              image=$(printf '%s' "$body" | awk '
                 /^[[:space:]]*-?[[:space:]]*name:[[:space:]]*output-image/ { found=1; next }
                 found && /^[[:space:]]*value:/ {
                   sub(/^[[:space:]]*value:[[:space:]]*/, "");
@@ -418,6 +482,19 @@ spec:
             done <<< "$files"
             if [[ -n "$path" ]]; then
               components=$(printf '%s' "$components" | jq -c --arg c "$component" --arg p "$path" '.[$c] = $p')
+            elif [[ "$(printf '%s' "$components" | jq -r --arg c "$component" '.[$c]')" == "IMAGE_FROM_TEKTON" ]]; then
+              # Falling back to the map is only meaningful when the map holds a
+              # real path. IMAGE_FROM_TEKTON is a placeholder the derivation is
+              # expected to replace, and passing it on produces
+              # quay.io/IMAGE_FROM_TEKTON:on-pr-<n>, which skopeo cannot parse -
+              # so generate-snapshot fails the whole run instead of this one
+              # component. Drop it: not gating a component is a weaker gate, but
+              # a legible one, and the warning says which.
+              echo "WARNING: no .tekton output-image for ${org}/${repo}/${component} on" \
+                   "${RHOAI_VERSION}, ${RHOAI_VERSION%-ea.*}, stable or the default branch," \
+                   "and the map holds only the IMAGE_FROM_TEKTON placeholder." \
+                   "Excluding it from the gate." >&2
+              components=$(printf '%s' "$components" | jq -c --arg c "$component" 'del(.[$c])')
             else
               echo "WARNING: .tekton output-image unavailable for ${org}/${repo}/${component}; using map value" >&2
             fi
