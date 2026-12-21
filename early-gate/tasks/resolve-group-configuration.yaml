@@ -338,6 +338,23 @@ spec:
           fi
         }
 
+        # File contents through the Contents API, never through download_url.
+        # raw.githubusercontent.com answers 404 - not 401 - when it will not
+        # accept the Authorization header, and App installation tokens and
+        # fine-grained PATs are both rejected there. A 404 body is
+        # indistinguishable from a missing file, so the caller silently treats a
+        # rejected credential as "no .tekton" and keeps whatever the component
+        # map holds. api.github.com accepts every token type and answers 401,
+        # which at least cannot be mistaken for an absent file.
+        gh_get_file() {
+          if [[ -n "${AUTH_SCHEME}" ]]; then
+            curl -sS -H "Accept: application/vnd.github.raw" \
+                 -H "Authorization: ${AUTH_SCHEME} ${GITHUB_TOKEN}" "$1" || true
+          else
+            curl -sS -H "Accept: application/vnd.github.raw" "$1" || true
+          fi
+        }
+
         # Exempting the operator's prebuilt image must not exempt its PR identity.
         # Block 1 forks a configured source branch, so bind an open PR to that
         # repository/branch/commit before removing it from operand requirements.
@@ -390,15 +407,16 @@ spec:
               if type == "array" then
                 [.[] | select(.type == "file") |
                   select(.name | startswith($c + "-")) |
-                  select(.name | test("-(push|pull-request)\\.ya?ml$"))] |
-                sort_by([ (if (.name | test("-push\\.ya?ml$")) then 0 else 1 end),
+                  select((.name[($c | length) + 1:]) |
+                    test("^(v[0-9][0-9a-z.-]*-)?(push|pull-request)\\.ya?ml$"))] |
+                sort_by([ (if (.name | test("-pull-request\\.ya?ml$")) then 0 else 1 end),
                   (if $v != "" and (.name | contains("-v" + $v + "-")) then 0 else 1 end), .name]) |
-                .[].download_url // empty
+                .[].url // empty
               else empty end' 2>/dev/null || true)
             path=""
             while IFS= read -r file; do
               [[ -n "$file" ]] || continue
-              image=$(gh_get "$file" | awk '
+              image=$(gh_get_file "$file" | awk '
                 /^[[:space:]]*-?[[:space:]]*name:[[:space:]]*output-image/ { found=1; next }
                 found && /^[[:space:]]*value:/ {
                   sub(/^[[:space:]]*value:[[:space:]]*/, "");
