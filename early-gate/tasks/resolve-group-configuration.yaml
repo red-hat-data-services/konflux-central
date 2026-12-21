@@ -398,7 +398,7 @@ spec:
         # Contents API without ref follows the repository default branch, not a PR head.
         # Parse the simple scalar output-image parameter without requiring a YAML tool.
         resolve_image_paths() {
-          local org="$1" repo="$2" components="$3" listing component base files file image path version ref
+          local org="$1" repo="$2" components="$3" listing component base files file body image path version ref
           local -a listings=()
           version="${RHOAI_VERSION#rhoai-}"
           version="${version//./-}"
@@ -444,7 +444,25 @@ spec:
             path=""
             while IFS= read -r file; do
               [[ -n "$file" ]] || continue
-              image=$(gh_get_file "$file" | awk '
+              body=$(gh_get_file "$file")
+              # Accept the file only if it declares this exact component. The
+              # filename is a guess; appstudio.openshift.io/component is the
+              # authoritative name, and it is what distinguishes the two release
+              # lines that coexist in these repositories:
+              #
+              #   dev, stable, main, rhoai-3.7-ea.1 -> odh-core-bff-v3-7-ea-1
+              #   rhoai-3.7                         -> odh-core-bff-v3-7
+              #
+              # Without this check, a component with no pipeline on the ea.1 line
+              # silently derives its image from the 3.7 line instead - a valid
+              # path for the wrong release, which is worse than not resolving.
+              # It also makes prefix collisions impossible: odh-dashboard can no
+              # longer pick up odh-dashboard-operator-e2e's file.
+              if ! printf '%s' "$body" \
+                   | grep -qE "appstudio\.openshift\.io/component:[[:space:]]*${component}[[:space:]]*$"; then
+                continue
+              fi
+              image=$(printf '%s' "$body" | awk '
                 /^[[:space:]]*-?[[:space:]]*name:[[:space:]]*output-image/ { found=1; next }
                 found && /^[[:space:]]*value:/ {
                   sub(/^[[:space:]]*value:[[:space:]]*/, "");
