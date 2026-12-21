@@ -398,12 +398,20 @@ spec:
         # Contents API without ref follows the repository default branch, not a PR head.
         # Parse the simple scalar output-image parameter without requiring a YAML tool.
         resolve_image_paths() {
-          local org="$1" repo="$2" components="$3" listing component files file image path version
+          local org="$1" repo="$2" components="$3" listing component base files file image path version
           listing=$(gh_get "https://api.github.com/repos/${org}/${repo}/contents/.tekton" || true)
           version="${RHOAI_VERSION#rhoai-}"
           version="${version//./-}"
           while IFS= read -r component; do
-            files=$(printf '%s' "$listing" | jq -r --arg c "$component" --arg v "$version" '
+            # Component names carry the release suffix - the map keys are bare and
+            # the suffix is reattached at run time - but .tekton filenames in the
+            # component repositories do not: the file behind
+            # odh-openshell-cli-v3-7-ea-1 is odh-openshell-cli-pull-request.yaml.
+            # Match on the bare name. Not one of the 293 .tekton files across the
+            # 149 mapped components carries a -v3-7-ea-1- segment, so matching the
+            # suffixed name finds nothing, for every component, every run.
+            base="${component%-v${version}}"
+            files=$(printf '%s' "$listing" | jq -r --arg c "$base" --arg v "$version" '
               if type == "array" then
                 [.[] | select(.type == "file") |
                   select(.name | startswith($c + "-")) |
