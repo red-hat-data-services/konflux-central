@@ -1,287 +1,287 @@
 {
   "MLServer": {
-    "odh-mlserver-cuda": "IMAGE_FROM_TEKTON",
-    "odh-mlserver": "IMAGE_FROM_TEKTON"
+    "odh-mlserver-cuda": "rhoai/odh-mlserver-cuda-rhel9",
+    "odh-mlserver": "rhoai/odh-mlserver-rhel9"
   },
   "NeMo-Guardrails": {
-    "odh-trustyai-nemo-guardrails-server": "IMAGE_FROM_TEKTON"
+    "odh-trustyai-nemo-guardrails-server": "rhoai/odh-trustyai-nemo-guardrails-server-rhel9"
   },
   "RHOAI-Build-Config": {
-    "odh-operator-bundle": "IMAGE_FROM_TEKTON",
-    "rhai-on-openshift-chart": "IMAGE_FROM_TEKTON",
-    "rhai-on-xks-chart": "IMAGE_FROM_TEKTON",
-    "rhoai-fbc-fragment": "IMAGE_FROM_TEKTON"
+    "odh-operator-bundle": "rhoai/odh-operator-bundle",
+    "rhai-on-openshift-chart": "rhoai/rhai-on-openshift-chart",
+    "rhai-on-xks-chart": "rhoai/rhai-on-xks-chart",
+    "rhoai-fbc-fragment": "rhoai/rhoai-fbc-fragment"
   },
   "ai-gateway-controller": {
-    "odh-ai-gateway-controller": "IMAGE_FROM_TEKTON"
+    "odh-ai-gateway-controller": "rhoai/odh-ai-gateway-controller-rhel9"
   },
   "ai-gateway-operator": {
-    "odh-ai-gateway-operator": "IMAGE_FROM_TEKTON"
+    "odh-ai-gateway-operator": "rhoai/odh-ai-gateway-operator-rhel9"
   },
   "ai-gateway-payload-processing": {
-    "odh-ai-gateway-payload-processing": "IMAGE_FROM_TEKTON"
+    "odh-ai-gateway-payload-processing": "rhoai/odh-ai-gateway-payload-processing-rhel9"
   },
   "argo-workflows": {
-    "odh-data-science-pipelines-argo-argoexec": "IMAGE_FROM_TEKTON",
-    "odh-data-science-pipelines-argo-workflowcontroller": "IMAGE_FROM_TEKTON"
+    "odh-data-science-pipelines-argo-argoexec": "rhoai/odh-data-science-pipelines-argo-argoexec-rhel9",
+    "odh-data-science-pipelines-argo-workflowcontroller": "rhoai/odh-data-science-pipelines-argo-workflowcontroller-rhel9"
   },
   "batch-gateway": {
-    "odh-llm-d-batch-gateway-apiserver": "IMAGE_FROM_TEKTON",
-    "odh-llm-d-batch-gateway-gc": "IMAGE_FROM_TEKTON",
-    "odh-llm-d-batch-gateway-processor": "IMAGE_FROM_TEKTON"
+    "odh-llm-d-batch-gateway-apiserver": "rhoai/odh-llm-d-batch-gateway-apiserver-rhel9",
+    "odh-llm-d-batch-gateway-gc": "rhoai/odh-llm-d-batch-gateway-gc-rhel9",
+    "odh-llm-d-batch-gateway-processor": "rhoai/odh-llm-d-batch-gateway-processor-rhel9"
   },
   "data-connect-hub": {
-    "odh-data-connect-hub-flight": "IMAGE_FROM_TEKTON",
-    "odh-data-connect-hub-rest": "IMAGE_FROM_TEKTON",
-    "odh-data-connect-hub-controller": "IMAGE_FROM_TEKTON"
+    "odh-data-connect-hub-flight": "rhoai/odh-data-connect-hub-flight-rhel9",
+    "odh-data-connect-hub-rest": "rhoai/odh-data-connect-hub-rest-rhel9",
+    "odh-data-connect-hub-controller": "rhoai/odh-data-connect-hub-controller-rhel9"
   },
   "data-science-pipelines": {
-    "odh-ml-pipelines-api-server-v2": "IMAGE_FROM_TEKTON",
-    "odh-ml-pipelines-driver": "IMAGE_FROM_TEKTON",
-    "odh-ml-pipelines-launcher": "IMAGE_FROM_TEKTON",
-    "odh-ml-pipelines-persistenceagent-v2": "IMAGE_FROM_TEKTON",
-    "odh-ml-pipelines-scheduledworkflow-v2": "IMAGE_FROM_TEKTON"
+    "odh-ml-pipelines-api-server-v2": "rhoai/odh-ml-pipelines-api-server-v2-rhel9",
+    "odh-ml-pipelines-driver": "rhoai/odh-ml-pipelines-driver-rhel9",
+    "odh-ml-pipelines-launcher": "rhoai/odh-ml-pipelines-launcher-rhel9",
+    "odh-ml-pipelines-persistenceagent-v2": "rhoai/odh-ml-pipelines-persistenceagent-v2-rhel9",
+    "odh-ml-pipelines-scheduledworkflow-v2": "rhoai/odh-ml-pipelines-scheduledworkflow-v2-rhel9"
   },
   "data-science-pipelines-operator": {
-    "odh-data-science-pipelines-operator-controller": "IMAGE_FROM_TEKTON"
+    "odh-data-science-pipelines-operator-controller": "rhoai/odh-data-science-pipelines-operator-controller-rhel9"
   },
   "distributed-workloads": {
-    "odh-th-torch-cpu-py312": "IMAGE_FROM_TEKTON",
-    "odh-th-torch-cuda-py312": "IMAGE_FROM_TEKTON",
-    "odh-th-torch-rocm-py312": "IMAGE_FROM_TEKTON"
+    "odh-th-torch-cpu-py312": "rhoai/odh-th-torch-cpu-py312-rhel9",
+    "odh-th-torch-cuda-py312": "rhoai/odh-th-torch-cuda-py312-rhel9",
+    "odh-th-torch-rocm-py312": "rhoai/odh-th-torch-rocm-py312-rhel9"
   },
   "eval-hub": {
-    "odh-eval-hub": "IMAGE_FROM_TEKTON"
+    "odh-eval-hub": "rhoai/odh-eval-hub-rhel9"
   },
   "eval-hub-contrib": {
-    "odh-eval-hub-inspectai": "IMAGE_FROM_TEKTON",
-    "odh-eval-hub-lighteval": "IMAGE_FROM_TEKTON"
+    "odh-eval-hub-inspectai": "rhoai/odh-eval-hub-inspectai-rhel9",
+    "odh-eval-hub-lighteval": "rhoai/odh-eval-hub-lighteval-rhel9"
   },
   "feast": {
-    "odh-feast-operator": "IMAGE_FROM_TEKTON",
-    "odh-feature-server": "IMAGE_FROM_TEKTON",
-    "odh-feast-mcp": "IMAGE_FROM_TEKTON"
+    "odh-feast-operator": "rhoai/odh-feast-operator-rhel9",
+    "odh-feature-server": "rhoai/odh-feature-server-rhel9",
+    "odh-feast-mcp": "rhoai/odh-feast-mcp-rhel9"
   },
   "feast-module-operator": {
-    "odh-feast-module-operator": "IMAGE_FROM_TEKTON"
+    "odh-feast-module-operator": "rhoai/odh-feast-module-operator-rhel9"
   },
   "fms-guardrails-orchestrator": {
-    "odh-fms-guardrails-orchestrator": "IMAGE_FROM_TEKTON"
+    "odh-fms-guardrails-orchestrator": "rhoai/odh-fms-guardrails-orchestrator-rhel9"
   },
   "guardrails-detectors": {
-    "odh-built-in-detector": "IMAGE_FROM_TEKTON",
-    "odh-guardrails-detector-huggingface-runtime": "IMAGE_FROM_TEKTON"
+    "odh-built-in-detector": "rhoai/odh-built-in-detector-rhel9",
+    "odh-guardrails-detector-huggingface-runtime": "rhoai/odh-guardrails-detector-huggingface-runtime-rhel9"
   },
   "kserve": {
-    "odh-kserve-agent": "IMAGE_FROM_TEKTON",
-    "odh-kserve-autogluon-server": "IMAGE_FROM_TEKTON",
-    "odh-kserve-controller": "IMAGE_FROM_TEKTON",
-    "odh-kserve-llmisvc-controller": "IMAGE_FROM_TEKTON",
-    "odh-kserve-localmodel-controller": "IMAGE_FROM_TEKTON",
-    "odh-kserve-localmodelnode-agent": "IMAGE_FROM_TEKTON",
-    "odh-kserve-module-operator": "IMAGE_FROM_TEKTON",
-    "odh-kserve-router": "IMAGE_FROM_TEKTON",
-    "odh-kserve-storage-initializer": "IMAGE_FROM_TEKTON"
+    "odh-kserve-agent": "rhoai/odh-kserve-agent-rhel9",
+    "odh-kserve-autogluon-server": "rhoai/odh-kserve-autogluon-server-rhel9",
+    "odh-kserve-controller": "rhoai/odh-kserve-controller-rhel9",
+    "odh-kserve-llmisvc-controller": "rhoai/odh-kserve-llmisvc-controller-rhel9",
+    "odh-kserve-localmodel-controller": "rhoai/odh-kserve-localmodel-controller-rhel9",
+    "odh-kserve-localmodelnode-agent": "rhoai/odh-kserve-localmodelnode-agent-rhel9",
+    "odh-kserve-module-operator": "rhoai/odh-kserve-module-operator-rhel9",
+    "odh-kserve-router": "rhoai/odh-kserve-router-rhel9",
+    "odh-kserve-storage-initializer": "rhoai/odh-kserve-storage-initializer-rhel9"
   },
   "kube-auth-proxy": {
-    "odh-kube-auth-proxy": "IMAGE_FROM_TEKTON"
+    "odh-kube-auth-proxy": "rhoai/odh-kube-auth-proxy-rhel9"
   },
   "kube-rbac-proxy": {
-    "odh-kube-rbac-proxy": "IMAGE_FROM_TEKTON"
+    "odh-kube-rbac-proxy": "rhoai/odh-kube-rbac-proxy-rhel9"
   },
   "kubeflow": {
-    "odh-kf-notebook-controller": "IMAGE_FROM_TEKTON",
-    "odh-notebook-controller": "IMAGE_FROM_TEKTON"
+    "odh-kf-notebook-controller": "rhoai/odh-kf-notebook-controller-rhel9",
+    "odh-notebook-controller": "rhoai/odh-notebook-controller-rhel9"
   },
   "kuberay": {
-    "odh-kuberay-operator-controller": "IMAGE_FROM_TEKTON"
+    "odh-kuberay-operator-controller": "rhoai/odh-kuberay-operator-controller-rhel9"
   },
   "llama-stack-provider-trustyai-garak": {
-    "odh-trustyai-garak-lls-provider-dsp": "IMAGE_FROM_TEKTON"
+    "odh-trustyai-garak-lls-provider-dsp": "rhoai/odh-trustyai-garak-lls-provider-dsp-rhel9"
   },
   "llm-d-async": {
-    "odh-llm-d-async": "IMAGE_FROM_TEKTON"
+    "odh-llm-d-async": "rhoai/odh-llm-d-async-rhel9"
   },
   "llm-d-batch-gateway-operator": {
-    "odh-llm-d-batch-gateway-operator": "IMAGE_FROM_TEKTON"
+    "odh-llm-d-batch-gateway-operator": "rhoai/odh-llm-d-batch-gateway-operator-rhel9"
   },
   "llm-d-kv-cache": {
-    "odh-llm-d-kv-pvc-evictor": "IMAGE_FROM_TEKTON"
+    "odh-llm-d-kv-pvc-evictor": "rhoai/odh-llm-d-kv-pvc-evictor-rhel9"
   },
   "llm-d-router": {
-    "odh-llm-d-router-disagg-sidecar": "IMAGE_FROM_TEKTON",
-    "odh-llm-d-router-endpoint-picker": "IMAGE_FROM_TEKTON"
+    "odh-llm-d-router-disagg-sidecar": "rhoai/odh-llm-d-router-disagg-sidecar-rhel9",
+    "odh-llm-d-router-endpoint-picker": "rhoai/odh-llm-d-router-endpoint-picker-rhel9"
   },
   "lm-evaluation-harness": {
-    "odh-ta-lmes-job": "IMAGE_FROM_TEKTON"
+    "odh-ta-lmes-job": "rhoai/odh-ta-lmes-job-rhel9"
   },
   "mcp-lifecycle-module-operator": {
-    "odh-mcp-lifecycle-module-operator": "IMAGE_FROM_TEKTON"
+    "odh-mcp-lifecycle-module-operator": "rhoai/odh-mcp-lifecycle-module-operator-rhel9"
   },
   "mcp-lifecycle-operator": {
-    "odh-mcp-lifecycle-operator": "IMAGE_FROM_TEKTON"
+    "odh-mcp-lifecycle-operator": "rhoai/odh-mcp-lifecycle-operator-rhel9"
   },
   "ml-metadata": {
-    "odh-mlmd-grpc-server": "IMAGE_FROM_TEKTON"
+    "odh-mlmd-grpc-server": "rhoai/odh-mlmd-grpc-server-rhel9"
   },
   "mlflow": {
-    "odh-mlflow": "IMAGE_FROM_TEKTON"
+    "odh-mlflow": "rhoai/odh-mlflow-rhel9"
   },
   "mlflow-operator": {
-    "odh-mlflow-operator": "IMAGE_FROM_TEKTON"
+    "odh-mlflow-operator": "rhoai/odh-mlflow-operator-rhel9"
   },
   "model-metadata-collection": {
-    "odh-model-metadata-collection": "IMAGE_FROM_TEKTON"
+    "odh-model-metadata-collection": "rhoai/odh-model-metadata-collection-rhel9"
   },
   "model-registry": {
-    "odh-model-registry-job-async-upload": "IMAGE_FROM_TEKTON",
-    "odh-model-registry": "IMAGE_FROM_TEKTON"
+    "odh-model-registry-job-async-upload": "rhoai/odh-model-registry-job-async-upload-rhel9",
+    "odh-model-registry": "rhoai/odh-model-registry-rhel9"
   },
   "model-registry-operator": {
-    "odh-model-registry-operator": "IMAGE_FROM_TEKTON"
+    "odh-model-registry-operator": "rhoai/odh-model-registry-operator-rhel9"
   },
   "modelexpress": {
-    "odh-modelexpress-operator": "IMAGE_FROM_TEKTON",
-    "odh-modelexpress": "IMAGE_FROM_TEKTON"
+    "odh-modelexpress-operator": "rhoai/odh-modelexpress-operator-rhel9",
+    "odh-modelexpress": "rhoai/odh-modelexpress-rhel9"
   },
   "models-as-a-service": {
-    "odh-maas-api": "IMAGE_FROM_TEKTON",
-    "odh-maas-controller": "IMAGE_FROM_TEKTON",
-    "odh-maas-discovery": "IMAGE_FROM_TEKTON"
+    "odh-maas-api": "rhoai/odh-maas-api-rhel9",
+    "odh-maas-controller": "rhoai/odh-maas-controller-rhel9",
+    "odh-maas-discovery": "rhoai/odh-maas-discovery-rhel9"
   },
   "models-perf-benchmark-data": {
-    "odh-model-performance-data": "IMAGE_FROM_TEKTON"
+    "odh-model-performance-data": "rhoai/odh-model-performance-data-rhel9"
   },
   "must-gather": {
-    "odh-must-gather": "IMAGE_FROM_TEKTON"
+    "odh-must-gather": "rhoai/odh-must-gather-rhel9"
   },
   "notebooks": {
-    "odh-pipeline-runtime-datascience-cpu-py312": "IMAGE_FROM_TEKTON",
-    "odh-pipeline-runtime-minimal-cpu-py312": "IMAGE_FROM_TEKTON",
-    "odh-pipeline-runtime-pytorch-cuda-py312": "IMAGE_FROM_TEKTON",
-    "odh-pipeline-runtime-pytorch-llmcompressor-cuda-py312": "IMAGE_FROM_TEKTON",
-    "odh-pipeline-runtime-pytorch-rocm-py312": "IMAGE_FROM_TEKTON",
-    "odh-pipeline-runtime-tensorflow-cuda-py312": "IMAGE_FROM_TEKTON",
-    "odh-pipeline-runtime-tensorflow-rocm-py312": "IMAGE_FROM_TEKTON",
-    "odh-wb-jupyter-pytorch-llmcompressor-cuda-py312": "IMAGE_FROM_TEKTON",
-    "odh-workbench-codeserver-datascience-cpu-py312": "IMAGE_FROM_TEKTON",
-    "odh-workbench-jupyter-datascience-cpu-py312": "IMAGE_FROM_TEKTON",
-    "odh-workbench-jupyter-minimal-cpu-py312": "IMAGE_FROM_TEKTON",
-    "odh-workbench-jupyter-minimal-cuda-py312": "IMAGE_FROM_TEKTON",
-    "odh-workbench-jupyter-minimal-rocm-py312": "IMAGE_FROM_TEKTON",
-    "odh-workbench-jupyter-pytorch-cuda-py312": "IMAGE_FROM_TEKTON",
-    "odh-workbench-jupyter-pytorch-rocm-py312": "IMAGE_FROM_TEKTON",
-    "odh-workbench-jupyter-tensorflow-cuda-py312": "IMAGE_FROM_TEKTON",
-    "odh-workbench-jupyter-tensorflow-rocm-py312": "IMAGE_FROM_TEKTON",
-    "odh-workbench-jupyter-trustyai-cpu-py312": "IMAGE_FROM_TEKTON",
-    "odh-workbench-codeserver-minimal-cpu-py312": "IMAGE_FROM_TEKTON",
-    "odh-workbench-jupyter-universal-cpu-py312": "IMAGE_FROM_TEKTON"
+    "odh-pipeline-runtime-datascience-cpu-py312": "rhoai/odh-pipeline-runtime-datascience-cpu-py312-rhel9",
+    "odh-pipeline-runtime-minimal-cpu-py312": "rhoai/odh-pipeline-runtime-minimal-cpu-py312-rhel9",
+    "odh-pipeline-runtime-pytorch-cuda-py312": "rhoai/odh-pipeline-runtime-pytorch-cuda-py312-rhel9",
+    "odh-pipeline-runtime-pytorch-llmcompressor-cuda-py312": "rhoai/odh-pipeline-runtime-pytorch-llmcompressor-cuda-py312-rhel9",
+    "odh-pipeline-runtime-pytorch-rocm-py312": "rhoai/odh-pipeline-runtime-pytorch-rocm-py312-rhel9",
+    "odh-pipeline-runtime-tensorflow-cuda-py312": "rhoai/odh-pipeline-runtime-tensorflow-cuda-py312-rhel9",
+    "odh-pipeline-runtime-tensorflow-rocm-py312": "rhoai/odh-pipeline-runtime-tensorflow-rocm-py312-rhel9",
+    "odh-wb-jupyter-pytorch-llmcompressor-cuda-py312": "rhoai/odh-workbench-jupyter-pytorch-llmcompressor-cuda-py312-rhel9",
+    "odh-workbench-codeserver-datascience-cpu-py312": "rhoai/odh-workbench-codeserver-datascience-cpu-py312-rhel9",
+    "odh-workbench-jupyter-datascience-cpu-py312": "rhoai/odh-workbench-jupyter-datascience-cpu-py312-rhel9",
+    "odh-workbench-jupyter-minimal-cpu-py312": "rhoai/odh-workbench-jupyter-minimal-cpu-py312-rhel9",
+    "odh-workbench-jupyter-minimal-cuda-py312": "rhoai/odh-workbench-jupyter-minimal-cuda-py312-rhel9",
+    "odh-workbench-jupyter-minimal-rocm-py312": "rhoai/odh-workbench-jupyter-minimal-rocm-py312-rhel9",
+    "odh-workbench-jupyter-pytorch-cuda-py312": "rhoai/odh-workbench-jupyter-pytorch-cuda-py312-rhel9",
+    "odh-workbench-jupyter-pytorch-rocm-py312": "rhoai/odh-workbench-jupyter-pytorch-rocm-py312-rhel9",
+    "odh-workbench-jupyter-tensorflow-cuda-py312": "rhoai/odh-workbench-jupyter-tensorflow-cuda-py312-rhel9",
+    "odh-workbench-jupyter-tensorflow-rocm-py312": "rhoai/odh-workbench-jupyter-tensorflow-rocm-py312-rhel9",
+    "odh-workbench-jupyter-trustyai-cpu-py312": "rhoai/odh-workbench-jupyter-trustyai-cpu-py312-rhel9",
+    "odh-workbench-codeserver-minimal-cpu-py312": "rhoai/odh-workbench-codeserver-minimal-cpu-py312-rhel9",
+    "odh-workbench-jupyter-universal-cpu-py312": "rhoai/odh-workbench-jupyter-universal-cpu-py312-rhel9"
   },
   "notebooks-pz": {
-    "odh-workbench-jupyter-pytorch-spyre-py312": "IMAGE_FROM_TEKTON"
+    "odh-workbench-jupyter-pytorch-spyre-py312": "rhoai/odh-workbench-jupyter-pytorch-spyre-py312-rhel9"
   },
   "odh-cli": {
-    "odh-cli": "IMAGE_FROM_TEKTON"
+    "odh-cli": "rhoai/odh-cli-rhel9"
   },
   "odh-dashboard": {
-    "odh-core-bff": "IMAGE_FROM_TEKTON",
-    "odh-dashboard-operator": "IMAGE_FROM_TEKTON",
-    "odh-dashboard": "IMAGE_FROM_TEKTON",
-    "odh-mod-arch-agent-ops": "IMAGE_FROM_TEKTON",
-    "odh-mod-arch-automl": "IMAGE_FROM_TEKTON",
-    "odh-mod-arch-autorag": "IMAGE_FROM_TEKTON",
-    "odh-mod-arch-eval-hub": "IMAGE_FROM_TEKTON",
-    "odh-mod-arch-gen-ai": "IMAGE_FROM_TEKTON",
-    "odh-mod-arch-maas": "IMAGE_FROM_TEKTON",
-    "odh-mod-arch-mlflow": "IMAGE_FROM_TEKTON",
-    "odh-mod-arch-model-registry": "IMAGE_FROM_TEKTON",
-    "odh-mod-arch-data-connect-hub": "IMAGE_FROM_TEKTON",
-    "odh-mod-arch-data-registry": "IMAGE_FROM_TEKTON",
-    "odh-mod-arch-notebooks": "IMAGE_FROM_TEKTON",
-    "odh-mod-arch-ai-safety": "IMAGE_FROM_TEKTON"
+    "odh-core-bff": "rhoai/odh-core-bff-rhel9",
+    "odh-dashboard-operator": "rhoai/odh-dashboard-operator-rhel9",
+    "odh-dashboard": "rhoai/odh-dashboard-rhel9",
+    "odh-mod-arch-agent-ops": "rhoai/odh-mod-arch-agent-ops-rhel9",
+    "odh-mod-arch-automl": "rhoai/odh-mod-arch-automl-rhel9",
+    "odh-mod-arch-autorag": "rhoai/odh-mod-arch-autorag-rhel9",
+    "odh-mod-arch-eval-hub": "rhoai/odh-mod-arch-eval-hub-rhel9",
+    "odh-mod-arch-gen-ai": "rhoai/odh-mod-arch-gen-ai-rhel9",
+    "odh-mod-arch-maas": "rhoai/odh-mod-arch-maas-rhel9",
+    "odh-mod-arch-mlflow": "rhoai/odh-mod-arch-mlflow-rhel9",
+    "odh-mod-arch-model-registry": "rhoai/odh-mod-arch-model-registry-rhel9",
+    "odh-mod-arch-data-connect-hub": "rhoai/odh-mod-arch-data-connect-hub-rhel9",
+    "odh-mod-arch-data-registry": "rhoai/odh-mod-arch-data-registry-rhel9",
+    "odh-mod-arch-notebooks": "rhoai/odh-mod-arch-notebooks-rhel9",
+    "odh-mod-arch-ai-safety": "rhoai/odh-mod-arch-ai-safety-rhel9"
   },
   "odh-model-controller": {
-    "odh-model-controller": "IMAGE_FROM_TEKTON",
-    "odh-model-serving-api": "IMAGE_FROM_TEKTON"
+    "odh-model-controller": "rhoai/odh-model-controller-rhel9",
+    "odh-model-serving-api": "rhoai/odh-model-serving-api-rhel9"
   },
   "odh-observability": {
-    "odh-observability": "IMAGE_FROM_TEKTON"
+    "odh-observability": "rhoai/odh-observability-rhel9"
   },
   "ogx-distribution": {
-    "odh-ogx-core": "IMAGE_FROM_TEKTON"
+    "odh-ogx-core": "rhoai/odh-ogx-core-rhel9"
   },
   "ogx-k8s-operator": {
-    "odh-ogx-k8s-operator": "IMAGE_FROM_TEKTON",
-    "odh-ogx-module-operator": "IMAGE_FROM_TEKTON"
+    "odh-ogx-k8s-operator": "rhoai/odh-ogx-k8s-operator-rhel9",
+    "odh-ogx-module-operator": "rhoai/odh-ogx-module-operator-rhel9"
   },
   "openshell": {
-    "odh-openshell-cli": "IMAGE_FROM_TEKTON",
-    "odh-openshell-gateway": "IMAGE_FROM_TEKTON",
-    "odh-openshell-sandbox": "IMAGE_FROM_TEKTON",
-    "odh-openshell-supervisor": "IMAGE_FROM_TEKTON"
+    "odh-openshell-cli": "rhoai/odh-openshell-cli-rhel9",
+    "odh-openshell-gateway": "rhoai/odh-openshell-gateway-rhel9",
+    "odh-openshell-sandbox": "rhoai/odh-openshell-sandbox-rhel9",
+    "odh-openshell-supervisor": "rhoai/odh-openshell-supervisor-rhel9"
   },
   "openshell-dashboard": {
-    "odh-openshell-dashboard": "IMAGE_FROM_TEKTON"
+    "odh-openshell-dashboard": "rhoai/odh-openshell-dashboard-rhel9"
   },
   "openvino_model_server": {
-    "odh-openvino-model-server": "IMAGE_FROM_TEKTON"
+    "odh-openvino-model-server": "rhoai/odh-openvino-model-server-rhel9"
   },
   "pipelines-components": {
-    "odh-automl": "IMAGE_FROM_TEKTON",
-    "odh-autorag": "IMAGE_FROM_TEKTON",
-    "odh-pipelines-components": "IMAGE_FROM_TEKTON",
-    "odh-autorag-inference": "IMAGE_FROM_TEKTON"
+    "odh-automl": "rhoai/odh-automl-rhel9",
+    "odh-autorag": "rhoai/odh-autorag-rhel9",
+    "odh-pipelines-components": "rhoai/odh-pipelines-components-rhel9",
+    "odh-autorag-inference": "rhoai/odh-autorag-inference-rhel9"
   },
   "praxis-ai-grid-operator": {
-    "odh-praxis-ai-grid-enrollment": "IMAGE_FROM_TEKTON",
-    "odh-praxis-ai-grid-gateway": "IMAGE_FROM_TEKTON",
-    "odh-praxis-ai-grid-operator": "IMAGE_FROM_TEKTON"
+    "odh-praxis-ai-grid-enrollment": "rhoai/odh-praxis-ai-grid-enrollment-rhel9",
+    "odh-praxis-ai-grid-gateway": "rhoai/odh-praxis-ai-grid-gateway-rhel9",
+    "odh-praxis-ai-grid-operator": "rhoai/odh-praxis-ai-grid-operator-rhel9"
   },
   "praxis-extproc": {
-    "odh-praxis-extproc": "IMAGE_FROM_TEKTON"
+    "odh-praxis-extproc": "rhoai/odh-praxis-extproc-rhel9"
   },
   "ray-module-operator": {
-    "odh-ray-module-operator": "IMAGE_FROM_TEKTON"
+    "odh-ray-module-operator": "rhoai/odh-ray-module-operator-rhel9"
   },
   "rhai-db-operator": {
-    "odh-db-operator": "IMAGE_FROM_TEKTON"
+    "odh-db-operator": "rhoai/odh-db-operator-rhel9"
   },
   "rhaii-cluster-validation": {
-    "odh-rhaii-cluster-validator": "IMAGE_FROM_TEKTON",
-    "odh-rhaii-validator-tools": "IMAGE_FROM_TEKTON"
+    "odh-rhaii-cluster-validator": "rhoai/odh-rhaii-cluster-validator-rhel9",
+    "odh-rhaii-validator-tools": "rhoai/odh-rhaii-validator-tools-rhel9"
   },
   "rhoai-mcp": {
-    "odh-rhoai-mcp": "IMAGE_FROM_TEKTON"
+    "odh-rhoai-mcp": "rhoai/odh-rhoai-mcp-rhel9"
   },
   "rhods-operator": {
-    "odh-operator": "IMAGE_FROM_TEKTON"
+    "odh-operator": "rhoai/odh-rhel9-operator"
   },
   "spark-operator": {
-    "odh-spark-operator": "IMAGE_FROM_TEKTON",
-    "odh-spark-operator-module": "IMAGE_FROM_TEKTON"
+    "odh-spark-operator": "rhoai/odh-spark-operator-rhel9",
+    "odh-spark-operator-module": "rhoai/odh-spark-operator-module-rhel9"
   },
   "trainer": {
-    "odh-trainer": "IMAGE_FROM_TEKTON",
-    "odh-trainer-operator": "IMAGE_FROM_TEKTON"
+    "odh-trainer": "rhoai/odh-trainer-rhel9",
+    "odh-trainer-operator": "rhoai/odh-trainer-operator-rhel9"
   },
   "trainer-operator": {
-    "odh-trainer-operator": "IMAGE_FROM_TEKTON"
+    "odh-trainer-operator": "rhoai/odh-trainer-operator-rhel9"
   },
   "trustyai-service": {
-    "odh-trustyai-service-py": "IMAGE_FROM_TEKTON"
+    "odh-trustyai-service-py": "rhoai/odh-trustyai-service-py-rhel9"
   },
   "trustyai-service-operator": {
-    "odh-ta-lmes-driver": "IMAGE_FROM_TEKTON",
-    "odh-trustyai-service-operator": "IMAGE_FROM_TEKTON",
-    "odh-trustyai-module-operator": "IMAGE_FROM_TEKTON"
+    "odh-ta-lmes-driver": "rhoai/odh-ta-lmes-driver-rhel9",
+    "odh-trustyai-service-operator": "rhoai/odh-trustyai-service-operator-rhel9",
+    "odh-trustyai-module-operator": "rhoai/odh-trustyai-module-operator-rhel9"
   },
   "workbenches": {
-    "odh-workbenches-controller": "IMAGE_FROM_TEKTON"
+    "odh-workbenches-controller": "rhoai/odh-workbenches-controller-rhel9"
   },
   "workbenches-operator": {
-    "odh-workbenches-operator": "IMAGE_FROM_TEKTON"
+    "odh-workbenches-operator": "rhoai/odh-workbenches-operator-rhel9"
   },
   "kv-cache-evictor": {
-    "odh-llm-d-kv-pvc-evictor": "IMAGE_FROM_TEKTON"
+    "odh-llm-d-kv-pvc-evictor": "rhoai/odh-llm-d-kv-pvc-evictor-rhel9"
   }
 }
