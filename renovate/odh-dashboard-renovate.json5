@@ -1,0 +1,157 @@
+{
+    "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+    "extends": [
+        "config:recommended",
+        // Refresh RPM lockfiles in the same PR as Dockerfile base-image updates.
+        "github>konflux-ci/mintmaker-presets:refresh-rpm-lockfiles"
+    ],
+    "branchPrefix": "renovate/",
+    // We maintain this preset by hand; it is not listed in
+    // renovate/base-branches.json5.
+    // Only target main + branches **past code freeze** (sync off). Too-soon = conflicts with main/release sync.
+    "baseBranches": ["main", "rhoai-2.25", "rhoai-3.5", "rhoai-3.6"],
+    "ignoreTests": true,
+    "automergeType": "pr",
+    "automerge": true,
+    // No rate limit on PRs
+    "prHourlyLimit": 0,
+    "enabledManagers": ["dockerfile", "rpm", "rpm-lockfile", "custom.regex"],
+    "packageRules": [
+      {
+        // Disable Dockerfile version bumps by default; scoped exceptions follow.
+        "matchManagers": ["dockerfile"],
+        "matchUpdateTypes": [
+          "major",
+          "minor",
+          "pin",
+          "pinDigest",
+          "patch",
+          "bump"
+        ],
+        "enabled": false
+      },
+      {
+        // Auto-merge digest updates for Konflux Dockerfiles only
+        "matchManagers": ["dockerfile"],
+        "matchUpdateTypes": ["digest"],
+        "matchFileNames": [
+          // Existing patterns (keep): <component>.Dockerfile.konflux, Dockerfile.konflux, etc.
+          "**/*Dockerfile.konflux*",
+          "**/*Dockerfile.rhoai*",
+          "**/*rhoai.Dockerfile*",
+          // Additional patterns: Dockerfile.<component>.konflux (e.g. feast)
+          "**/Dockerfile*.konflux*",
+          "**/Dockerfile*.rhoai*"
+        ],
+        "enabled": true,
+        "ignoreTests": true,
+        "automergeType": "pr",
+        "automerge": true,
+        "groupName": "Dockerfile Digest Updates",
+        "branchPrefix": "renovate/docker-main/",
+        "semanticCommits": "enabled"
+      },
+      {
+        "matchManagers": ["rpm"],
+        "groupName": "RPM Updates",
+        "commitMessageTopic": "RPM updates",
+        "enabled": true,
+        "schedule": ["at any time"],
+        "branchPrefix": "renovate/rpm/",
+        "semanticCommits": "enabled"
+      },
+      {
+        // Enforce CI checks before automerge for AI Pipelines repos
+        "matchRepositories": [
+          "red-hat-data-services/data-science-pipelines",
+          "red-hat-data-services/data-science-pipelines-operator",
+          "red-hat-data-services/pipelines-components",
+          "red-hat-data-services/argo-workflows"
+        ],
+        "ignoreTests": false,
+        "platformAutomerge": false
+      },
+      {
+        "description": [
+          "Converge listed UBI images with 9.x tags on 9.9 and keep them on that stream"
+        ],
+        "matchManagers": [
+          "dockerfile",
+          "custom.regex"
+        ],
+        "matchBaseBranches": [
+          "main",
+          "rhoai-2.25",
+          "rhoai-3.5",
+          "rhoai-3.6"
+        ],
+        "matchPackageNames": [
+          "registry.access.redhat.com/ubi9-minimal",
+          "registry.access.redhat.com/ubi9/nodejs-22-minimal",
+          "registry.access.redhat.com/ubi9/nodejs-22",
+          "registry.access.redhat.com/ubi9/python-312-minimal",
+          "registry.access.redhat.com/ubi9/python-312",
+          "registry.access.redhat.com/ubi9/ubi-minimal",
+          "registry.access.redhat.com/ubi9/ubi",
+          "registry.redhat.io/ubi9-minimal",
+          "registry.redhat.io/ubi9/python-312",
+          "registry.redhat.io/ubi9/ubi-minimal-pqc",
+          "registry.redhat.io/ubi9/ubi-minimal",
+          "registry.redhat.io/ubi9/ubi"
+        ],
+        "matchFileNames": [
+          "**/*Dockerfile.konflux*",
+          "**/*Dockerfile.rhoai*",
+          "**/*rhoai.Dockerfile*",
+          "**/Dockerfile*.konflux*",
+          "**/Dockerfile*.rhoai*",
+          "**/Containerfile.server.konflux"
+        ],
+        // Match any 9.x tag; only 9.9 is allowed as an update target.
+        "matchCurrentValue": "/^9\\./",
+        "allowedVersions": "/^9\\.9$/",
+        "enabled": true,
+        "pinDigests": true,
+        "automerge": true,
+        "ignoreTests": true
+      }
+    ],
+    // Manager-level config for Dockerfile updates managed by MintMaker/Konflux
+    "dockerfile": {
+      "enabled": true,
+      "schedule": ["at any time"],
+      // Includes base branch in the branch name to avoid collisions across branches
+      "additionalBranchPrefix": "{{baseBranch}}/",
+      "branchPrefix": "konflux/mintmaker/",
+      "ignoreTests": true,
+      "automergeType": "pr",
+      "automerge": true,
+      // Only process Konflux/RHOAI Dockerfiles — ignorePaths does not support
+      // negation patterns (!) so we use includePaths for positive selection instead.
+      // Keep existing *Dockerfile.konflux* globs (covers <component>.Dockerfile.konflux)
+      // and add Dockerfile*.konflux* for Dockerfile.<component>.konflux (e.g. feast).
+      // Native defaults miss names such as agent.Dockerfile.konflux.
+      // Preserve the migration file scope, including its exact Containerfile exception.
+      "managerFilePatterns": [
+        "**/*Dockerfile.konflux*",
+        "**/*Dockerfile.rhoai*",
+        "**/*rhoai.Dockerfile*",
+        "**/Dockerfile*.konflux*",
+        "**/Dockerfile*.rhoai*",
+        "**/Containerfile.server.konflux"
+      ],
+      "includePaths": [
+        "**/*Dockerfile.konflux*",
+        "**/*Dockerfile.rhoai*",
+        "**/*rhoai.Dockerfile*",
+        "**/Dockerfile*.konflux*",
+        "**/Dockerfile*.rhoai*",
+        "**/Containerfile.server.konflux"
+      ],
+      "pinDigests": true
+    },
+    "rpm": {
+      "enabled": true,
+      "schedule": ["at any time"]
+    }
+  }
