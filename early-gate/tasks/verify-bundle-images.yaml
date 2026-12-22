@@ -46,6 +46,8 @@ spec:
   - name: verify
     image: quay.io/rhoai/rhoai-task-toolset:latest
     env:
+    - name: PYTHONUNBUFFERED
+      value: "1"
     - name: OPERATOR_IMAGE
       value: $(params.OPERATOR_IMAGE)
     - name: RELEASE_BRANCH
