@@ -833,6 +833,27 @@ spec:
 
         DEFAULT_PR_NUMBER="${PR_NUMBER}"
 
+        # Keep labels and digest together; --raw would not provide source labels.
+        inspect_image() {
+            local image="$1" arch metadata
+            for arch in amd64 ppc64le s390x arm64; do
+                if metadata=$(skopeo --command-timeout 15s inspect ${SKOPEO_AUTH} --no-tags \
+                              --override-arch "${arch}" --override-os linux \
+                              "${image}" 2>&1); then
+                    printf '%s\n' "${metadata}"
+                    return 0
+                fi
+                # Retry only manifest architecture selection errors, not auth/network failures.
+                if [[ "${metadata}" != *"no image found in manifest list for architecture"* ]]; then
+                    printf '%s\n' "${metadata}" >&2
+                    return 1
+                fi
+                echo "Warning: ${image} has no linux/${arch} manifest; trying another architecture" >&2
+            done
+            printf '%s\n' "${metadata}" >&2
+            return 1
+        }
+
         # Inspect once and retain the metadata used to verify the PR head. In
         # particular, on-pr-<number> is mutable: probing it again could select
         # a different build between verification and snapshot creation.
@@ -840,9 +861,7 @@ spec:
             local candidate_repo="$1" candidate_tag="$2" expected_sha="$3"
             local candidate_commit
             echo "Probing PR build: ${candidate_repo}:${candidate_tag}" >&2
-            if ! META=$(skopeo --command-timeout 15s inspect ${SKOPEO_AUTH} --no-tags \
-                          --override-arch amd64 --override-os linux \
-                          "docker://${candidate_repo}:${candidate_tag}" 2>&1); then
+            if ! META=$(inspect_image "docker://${candidate_repo}:${candidate_tag}"); then
                 echo "   PR image inspection failed for ${candidate_repo}:${candidate_tag}:" >&2
                 printf '%s\n' "${META}" >&2
                 PR_IMAGE_REASON="${PR_IMAGE_REASON}PR image unreadable (missing image or registry inspection/access error). "
@@ -1002,9 +1021,7 @@ spec:
             echo "Repository: $full_repo" >&2
 
             # Reuse verified PR metadata; only the release fallback needs another inspect.
-            if [[ -z "${META}" ]] && ! META=$(skopeo --command-timeout 15s inspect ${SKOPEO_AUTH} --no-tags \
-                          --override-arch amd64 --override-os linux \
-                          "docker://${full_repo}:${TAG}" 2>&1); then
+            if [[ -z "${META}" ]] && ! META=$(inspect_image "docker://${full_repo}:${TAG}"); then
                 echo "Warning: could not inspect ${full_repo}:${TAG}" >&2
                 echo "${META}" >&2
                 manifest_digest=""
