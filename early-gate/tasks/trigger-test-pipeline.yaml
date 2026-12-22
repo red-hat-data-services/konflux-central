@@ -207,7 +207,7 @@ spec:
       # ---------------------------------------------------------------
       # Checked by tag, not by repository: this gate publishes its own Block
       # 1-3 images into the exact same repos the release pipeline uses
-      # (quay.io/rhoai/odh-rhel9-operator, odh-operator-bundle,
+      # (quay.io/rhoai/odh-rhel10-operator, odh-operator-bundle,
       # rhoai-fbc-fragment) - tagged eg-*, then handed here resolved to a
       # digest. A repo-name check would reject every image this gate has ever
       # built. The tag is what actually distinguishes a release image, and

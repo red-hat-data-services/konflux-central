@@ -85,10 +85,10 @@ spec:
     value: "{{revision}}"
   - name: operator-repo
     value: "red-hat-data-services/rhods-operator"
-  # Must match the early-gate operator Component's containerImage. Update both
-  # when the operator image repository changes.
+  # RHOAI 3.7 uses the UBI10 operator image. This must match the early-gate
+  # operator Component's containerImage; update both when it changes.
   - name: operator-output-image
-    value: "quay.io/rhoai/odh-rhel9-operator"
+    value: "quay.io/rhoai/odh-rhel10-operator"
   # Omit rhoai-version: the pipeline discovers the highest downstream rhoai-X.Y.
   - name: konflux-central-revision
     value: e86e4033214e1c80c4c8f6727bd12b0c5e272e75

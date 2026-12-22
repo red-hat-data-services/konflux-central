@@ -39,7 +39,7 @@ Each Component's `containerImage` must match its downstream image repository:
 
 | Component | `containerImage` |
 |---|---|
-| `rhods-operator-eg` | `quay.io/rhoai/odh-rhel9-operator` |
+| `rhods-operator-eg` | `quay.io/rhoai/odh-rhel10-operator` |
 | `rhods-operator-bundle-eg` | `quay.io/rhoai/odh-operator-bundle` |
 | `rhoai-fbc-fragment-eg` | `quay.io/rhoai/rhoai-fbc-fragment` |
 

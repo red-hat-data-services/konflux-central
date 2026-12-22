@@ -505,7 +505,7 @@ processor artifacts after `1h`.
 | Parameter | Default | Description |
 |---|---|---|
 | `operator-repo` | `red-hat-data-services/rhods-operator` | Operator repository to fork and build |
-| `operator-output-image` | *(required)* | Operator image repository, without a tag; must match the early-gate operator Component |
+| `operator-output-image` | *(required)* | Operator image repository, without a tag; must match the early-gate operator Component. For RHOAI 3.7, the build launcher sets this to `quay.io/rhoai/odh-rhel10-operator`. |
 | `operator-source-branch` | `main` | Fork source when the group includes the operator repo |
 | `fallback-source-branch` | `stable` | Fork source when the leader PR cannot be read |
 | `build-check-name` | `odh-operator-eg-on-push` | Name of the PaC check-run to watch |
@@ -633,7 +633,7 @@ secrets.
 
 ## 11. Image Tagging Strategy
 
-Operator, bundle, and FBC images go to `quay.io/rhoai/odh-rhel9-operator`,
+Operator, bundle, and FBC images go to `quay.io/rhoai/odh-rhel10-operator`,
 `quay.io/rhoai/odh-operator-bundle`, and `quay.io/rhoai/rhoai-fbc-fragment`, respectively.
 The required `quay-credentials` workspace supplies read-only registry authentication
 for digest resolution and FBC rendering. Snapshot/source OCI artifacts stay in
