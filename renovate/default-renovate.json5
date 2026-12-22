@@ -78,12 +78,6 @@
           "dockerfile",
           "custom.regex"
         ],
-        "matchBaseBranches": [
-          "main",
-          "rhoai-2.25",
-          "rhoai-3.5",
-          "rhoai-3.6"
-        ],
         "matchPackageNames": [
           "registry.access.redhat.com/ubi9-minimal",
           "registry.access.redhat.com/ubi9/nodejs-22-minimal",
