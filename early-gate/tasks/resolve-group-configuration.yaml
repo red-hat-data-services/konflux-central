@@ -398,8 +398,8 @@ spec:
         # Contents API without ref follows the repository default branch, not a PR head.
         # Parse the simple scalar output-image parameter without requiring a YAML tool.
         resolve_image_paths() {
-          local org="$1" repo="$2" components="$3" listing component base files file body image path version ref
-          local -a listings=()
+          local org="$1" repo="$2" components="$3" listing component base files file body image path version ref index branch suffix expected
+          local -a listings=() refs=()
           version="${RHOAI_VERSION#rhoai-}"
           version="${version//./-}"
           # The Contents API without a ref follows the default branch, and RHOAI
@@ -416,6 +416,7 @@ spec:
             listing=$(gh_get "https://api.github.com/repos/${org}/${repo}/contents/.tekton${ref}" || true)
             if [[ "$(printf '%s' "$listing" | jq -r 'type' 2>/dev/null)" == "array" ]]; then
               listings+=("$listing")
+              refs+=("$ref")
             fi
           done
           while IFS= read -r component; do
@@ -427,8 +428,21 @@ spec:
             # that and the release branches' own
             # odh-workbench-jupyter-minimal-rocm-py312-v3-7-ea-1-push.yaml.
             base="${component%-v${version}}"
-            files=""
-            for listing in "${listings[@]}"; do
+            path=""
+            for index in "${!listings[@]}"; do
+              listing="${listings[$index]}"
+              ref="${refs[$index]}"
+              branch="${ref#?ref=}"
+              suffix="${branch#rhoai-}"
+              suffix="${suffix//./-}"
+              case "$branch" in
+                rhoai-*)
+                  # A fallback release branch must not resolve another release line.
+                  [[ "$suffix" == "$version" ]] || continue
+                  expected="${base}-v${suffix}"
+                  ;;
+                *) expected="${base}-v${version}" ;;
+              esac
               files=$(printf '%s' "$listing" | jq -r --arg c "$base" --arg v "$version" '
                 if type == "array" then
                   [.[] | select(.type == "file") |
@@ -439,9 +453,6 @@ spec:
                     (if $v != "" and (.name | contains("-v" + $v + "-")) then 0 else 1 end), .name]) |
                   .[].url // empty
                 else empty end' 2>/dev/null || true)
-              [[ -n "$files" ]] && break
-            done
-            path=""
             while IFS= read -r file; do
               [[ -n "$file" ]] || continue
               body=$(gh_get_file "$file")
@@ -459,8 +470,12 @@ spec:
               # It also makes prefix collisions impossible: odh-dashboard can no
               # longer pick up odh-dashboard-operator-e2e's file.
               if ! printf '%s' "$body" \
-                   | grep -qE "appstudio\.openshift\.io/component:[[:space:]]*${component}[[:space:]]*$"; then
-                continue
+                   | grep -qE "appstudio\.openshift\.io/component:[[:space:]]*${expected}[[:space:]]*$"; then
+                # Stable/default pipelines may still use the bare component name.
+                if [[ "$branch" == rhoai-* ]] || ! printf '%s' "$body" \
+                     | grep -qE "appstudio\.openshift\.io/component:[[:space:]]*${base}[[:space:]]*$"; then
+                  continue
+                fi
               fi
               image=$(printf '%s' "$body" | awk '
                 /^[[:space:]]*-?[[:space:]]*name:[[:space:]]*output-image/ { found=1; next }
@@ -480,6 +495,8 @@ spec:
                 break
               fi
             done <<< "$files"
+              [[ -n "$path" ]] && break
+            done
             if [[ -n "$path" ]]; then
               components=$(printf '%s' "$components" | jq -c --arg c "$component" --arg p "$path" '.[$c] = $p')
             elif [[ "$(printf '%s' "$components" | jq -r --arg c "$component" '.[$c]')" == "IMAGE_FROM_TEKTON" ]]; then
