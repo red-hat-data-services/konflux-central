@@ -2,7 +2,6 @@
   sync-repositories:
   - name: "red-hat-data-services/rhods-operator"
   - name: "red-hat-data-services/codeflare-operator"
-  - name: "red-hat-data-services/odh-dashboard"
   - name: "red-hat-data-services/kubeflow"
   - name: "red-hat-data-services/kuberay"
   - name: "red-hat-data-services/kueue"
@@ -87,6 +86,13 @@
   sync-repositories:
   - name: "red-hat-data-services/model-registry"
   - name: "red-hat-data-services/model-registry-operator"
+
+# Temporary test config for Renovate's "$default" (RHAI-153862).
+# When the test succeeds, move odh-dashboard back to the default
+# group and delete this group.
+- renovate-config: "renovate/odh-dashboard-renovate-distribution.json"
+  sync-repositories:
+  - name: "red-hat-data-services/odh-dashboard"
 
 - renovate-config: "renovate/ogx-renovate-distribution.json"
   sync-repositories:
