@@ -101,6 +101,13 @@ The [apply-z-stream-changes](.github/workflows/apply-z-stream-changes.yml) workf
 - The [Update main PR pipelines from release branch push pipelines](.github/workflows/update-main-pr-pipelines.yml) workflow manually updates `main`'s PR pipelines from the latest release branch's push pipelines (currently `rhoai-3.6`) using templates and opens a PR — see [docs/update-main-pr-pipelines.md](docs/update-main-pr-pipelines.md) for dependencies and usage
 ---
 
+## Early Gate component mapping
+
+[component_repo_map.json](config/component_repo_map.json) maps repository names to their Konflux components.
+GAP treats every top-level key as a repository. Keep comments and other metadata outside the JSON file.
+Use `IMAGE_FROM_TEKTON` for each component. Early Gate reads the image path at runtime from the
+`output-image` parameter in the component repository’s `.tekton` PipelineRun.
+
 ## Renovate Sync
 
 Centralized management and synchronization of [Renovate](https://docs.renovatebot.com/) configuration files across RHOAI component repositories. Renovate automates dependency update PRs (e.g., base image digest bumps, Tekton task bundle updates).
