@@ -116,6 +116,12 @@ spec:
       script: &pr-image-policy |
         #!/usr/bin/env python3
         """Resolve active PRs independently of image availability; errors forbid fallback."""
+        import sys, time
+        print("DIAG: resolve-pr-image-policy script started", flush=True)
+        sys.stderr.write("DIAG: stderr test\n")
+        sys.stderr.flush()
+        time.sleep(5)  # Diagnostic: let kubearchive attach
+        print("DIAG: past initial sleep", flush=True)
         import json
         import os
         from pathlib import Path
@@ -723,7 +729,7 @@ spec:
                 traceback.print_exc()
                 sys.stderr.flush()
                 sys.stdout.flush()
-                time.sleep(3)  # Diagnostic: give kubearchive time to capture logs
+                time.sleep(30)  # Diagnostic: give kubearchive 30s to capture logs
                 directory = Path(os.environ["GATE_DATA"])
                 directory.mkdir(parents=True, exist_ok=True)
                 (directory / "required-pr-image-failures.md").write_text(
