@@ -87,7 +87,9 @@
   - name: "red-hat-data-services/model-registry"
   - name: "red-hat-data-services/model-registry-operator"
 
-# Per-component Renovate config for odh-dashboard (RHAI-153862).
+# Temporary test config for Renovate's "$default" (RHAI-153862).
+# When the test succeeds, move odh-dashboard back to the default
+# group and delete this group.
 - renovate-config: "renovate/odh-dashboard-renovate-distribution.json"
   sync-repositories:
   - name: "red-hat-data-services/odh-dashboard"

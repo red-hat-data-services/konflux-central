@@ -6,10 +6,13 @@
         "github>konflux-ci/mintmaker-presets:refresh-rpm-lockfiles"
     ],
     "branchPrefix": "renovate/",
-    // We maintain this preset by hand; it is not listed in
-    // renovate/base-branches.json5.
-    // Only target main + branches **past code freeze** (sync off). Too-soon = conflicts with main/release sync.
-    "baseBranches": ["main", "rhoai-2.25", "rhoai-3.5", "rhoai-3.6"],
+    // Only target the default branch + branches **past code freeze** (sync off). Too-soon = conflicts with main/release sync.
+    // "$default" resolves to the branch GitHub reports as default, so this file
+    // follows odh-dashboard's default branch change from "main" to "dev" during
+    // the ODH to RHDS move. This is a temporary test preset for RHAI-153862.
+    // We maintain it by hand until we move odh-dashboard back to the shared
+    // preset. It is not listed in renovate/base-branches.json5.
+    "baseBranches": ["$default", "rhoai-2.25", "rhoai-3.5", "rhoai-3.6"],
     "ignoreTests": true,
     "automergeType": "pr",
     "automerge": true,
