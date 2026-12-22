@@ -53,6 +53,8 @@ spec:
   - name: verify
     image: quay.io/rhoai/rhoai-task-toolset:latest
     env:
+    - name: PYTHONUNBUFFERED
+      value: "1"
     - name: CATALOG_PATH
       value: $(params.CATALOG_PATH)
     - name: BUNDLE_NAME
