@@ -719,6 +719,11 @@ spec:
             try:
                 sys.exit(0 if main() else 1)
             except Exception:
+                import traceback
+                traceback.print_exc()
+                sys.stderr.flush()
+                sys.stdout.flush()
+                time.sleep(3)  # Diagnostic: give kubearchive time to capture logs
                 directory = Path(os.environ["GATE_DATA"])
                 directory.mkdir(parents=True, exist_ok=True)
                 (directory / "required-pr-image-failures.md").write_text(
