@@ -79,6 +79,8 @@ spec:
     - name: resolve-pr-image-policy
       image: quay.io/rhoai/rhoai-task-toolset:latest
       env:
+      - name: PYTHONUNBUFFERED
+        value: "1"
       - name: GATE_DATA
         value: $(workspaces.gate-data.path)
       - name: GITHUB_CREDENTIALS_BOUND
@@ -1088,6 +1090,8 @@ spec:
     - name: verify-pr-image-policy
       image: quay.io/rhoai/rhoai-task-toolset:latest
       env:
+      - name: PYTHONUNBUFFERED
+        value: "1"
       - name: GATE_DATA
         value: $(workspaces.gate-data.path)
       - name: GITHUB_CREDENTIALS_BOUND
@@ -1124,6 +1128,8 @@ spec:
       image: quay.io/rhoai/rhoai-task-toolset:latest
       onError: continue
       env:
+      - name: PYTHONUNBUFFERED
+        value: "1"
       - name: BUILD_STATUS_SOURCE
         value: $(params.build-status-source)
       - name: GATE_DATA
