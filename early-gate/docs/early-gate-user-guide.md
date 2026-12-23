@@ -244,7 +244,7 @@ The snapshot (`snapshot.json`) lists all component images the EG uses, each pinn
 **Q11. What images does the EG produce?**
 
 Three images, each pinned by digest:
-1. Operator: `quay.io/rhoai/odh-rhel9-operator@sha256:...`
+1. Operator: `quay.io/rhoai/odh-rhel10-operator@sha256:...`
 2. Bundle: `quay.io/rhoai/odh-operator-bundle@sha256:...`
 3. FBC Fragment: `quay.io/rhoai/rhoai-fbc-fragment@sha256:...`
 
