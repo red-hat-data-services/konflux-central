@@ -34,8 +34,11 @@ def commit(path):
 
 def checkout_source(source, checkout, event_sha):
     """Resolve the workflow's checkout ref using the local fixture's context."""
-    workflow = YAML(typ='safe').load(
-        (ROOT / '.github/workflows/sync-pipelineruns.yml').read_text())
+    yaml = YAML(typ='safe')
+    caller = yaml.load((ROOT / '.github/workflows/sync-pipelineruns.yml').read_text())
+    # Follow the caller so these real-Git regressions exercise the shared jobs.
+    called_workflow = caller['jobs']['sync']['uses'].split('@', 1)[0].split('/', 2)[2]
+    workflow = yaml.load((ROOT / called_workflow).read_text())
     source_ref = next(step['with']['ref'] for step in workflow['jobs']['sync']['steps']
                       if step.get('with', {}).get('path') == 'source')
     ref = {'${{ github.sha }}': event_sha,
