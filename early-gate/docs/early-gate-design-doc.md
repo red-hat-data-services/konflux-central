@@ -610,7 +610,7 @@ UUID prevents collisions between concurrent runs. Branches tagged before deletio
 | `monitor-evidence-max-age-seconds` | `5400` | Max cached observation age |
 | `pr-readiness-timeout-seconds` | `120` | Per-phase build check wait |
 | `operator-repo` | `red-hat-data-services/rhods-operator` | Operator repository |
-| `operator-output-image` | (required) | Operator image repository; must match the early-gate operator Component. For RHOAI 3.7, the build launcher sets this to `quay.io/rhoai/odh-rhel10-operator`. |
+| `operator-output-image` | `quay.io/rhoai/odh-rhel10-operator` | Operator image repository; must match the early-gate operator Component. Override when using a different operator image repository. |
 | `operator-source-branch` | `main` | Fork source (operator PR present) |
 | `fallback-source-branch` | `stable` | Fork source (no operator PR) |
 | `rhoai-version` | `""` | Auto-discovers if empty |
