@@ -669,7 +669,7 @@ spec:
     - name: secret-name
       value: rhoai-konflux-secret
     - name: key-name
-      value: slack-webhook
+      value: $(tasks.rhoai-init.results.slack-webhook-key)
     taskRef:
       resolver: git
       params:
@@ -684,6 +684,10 @@ spec:
       operator: notin
       values:
       - "Succeeded"
+    - input: $(tasks.rhoai-init.results.skip-slack-message)
+      operator: in
+      values:
+      - "false"
     - input: $(params.enable-slack-failure-notification)
       operator: in
       values:

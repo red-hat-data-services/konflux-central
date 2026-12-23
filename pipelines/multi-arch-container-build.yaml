@@ -866,7 +866,7 @@ spec:
     - name: secret-name
       value: rhoai-konflux-secret
     - name: key-name
-      value: slack-webhook
+      value: $(tasks.rhoai-init.results.slack-webhook-key)
     taskRef:
       resolver: git
       params:
