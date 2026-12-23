@@ -193,7 +193,7 @@ spec:
       - name: url
         value: https://github.com/red-hat-data-services/rhoai-konflux-tasks.git
       - name: revision
-        value: a5d88a3aa8fecb63edc12bba947b6848beebeaa5
+        value: 0b3a60775506d6fe4718d404548d9c70b1f4cbaf
       - name: pathInRepo
         value: konflux-tekton-tasks/rhoai-init/0.4/rhoai-init.yaml
   - name: init
@@ -666,8 +666,19 @@ spec:
     params:
     - name: message
       value: "$(tasks.rhoai-init.results.slack-message-failure-text)"
-    - name: pipeline-run-name
-      value: $(context.pipelineRun.name)
+    - name: secret-name
+      value: rhoai-konflux-secret
+    - name: key-name
+      value: $(tasks.rhoai-init.results.slack-webhook-key)
+    taskRef:
+      resolver: git
+      params:
+      - name: url
+        value: https://github.com/konflux-ci/tekton-integration-catalog.git
+      - name: revision
+        value: f5ddf2fd00eb481f5cbb81855419af633df92c78
+      - name: pathInRepo
+        value: tasks/slack-webhook-notification/0.1/slack-webhook-notification.yaml
     when:
     - input: $(tasks.pipeline-success-indicator.status)
       operator: notin
@@ -681,60 +692,6 @@ spec:
       operator: in
       values:
       - "true"
-    taskSpec:
-      params:
-      - name: message
-        type: string
-      - name: pipeline-run-name
-        type: string
-      steps:
-      - name: send-message
-        image: quay.io/konflux-ci/task-runner:2.0.0@sha256:4b01fbf98fa7155f5c21443c285f88853864ae7cc66981cf6b543fc6ba16b81b
-        env:
-        - name: MESSAGE
-          value: $(params.message)
-        - name: PIPELINE_RUN_NAME
-          value: $(params.pipeline-run-name)
-        - name: TARGET_BRANCH
-          valueFrom:
-            fieldRef:
-              fieldPath: metadata.annotations['build.appstudio.redhat.com/target_branch']
-        - name: WEBHOOK_DEFAULT
-          valueFrom:
-            secretKeyRef:
-              name: rhoai-konflux-secret
-              key: slack-webhook
-        - name: WEBHOOK_ZSTREAM
-          valueFrom:
-            secretKeyRef:
-              name: rhoai-konflux-secret
-              key: slack-webhook-zstream
-              optional: true
-        script: |
-          #!/bin/bash
-          set -euo pipefail
-          if [[ "${PIPELINE_RUN_NAME}" == *"-on-push"* ]]; then
-            echo "on-push PipelineRun (${PIPELINE_RUN_NAME}); skipping Slack"
-            exit 0
-          fi
-          webhook="${WEBHOOK_DEFAULT}"
-          if [[ "${TARGET_BRANCH:-}" =~ ^rhoai-[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-            if [[ -n "${WEBHOOK_ZSTREAM:-}" ]]; then
-              webhook="${WEBHOOK_ZSTREAM}"
-              echo "z-stream branch ${TARGET_BRANCH}; using slack-webhook-zstream"
-            else
-              echo "z-stream branch ${TARGET_BRANCH} but slack-webhook-zstream missing; falling back to slack-webhook"
-            fi
-          else
-            echo "non-z-stream branch ${TARGET_BRANCH:-unset}; using slack-webhook"
-          fi
-          if [[ -z "${webhook}" ]]; then
-            echo "ERROR: empty Slack webhook URL"
-            exit 1
-          fi
-          payload="$(jq -n --arg text "${MESSAGE}" '{text: $text}')"
-          curl -sS -X POST -H 'Content-type: application/json' --data "${payload}" "${webhook}"
-          echo
 
   - name: share-fbc-details
     when:
