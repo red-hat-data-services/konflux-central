@@ -68,7 +68,8 @@ spec:
     secret:
       secretName: '{{ git_auth_secret }}'
   timeouts:
-    pipeline: 2h
+    pipeline: 8h
+    tasks: 4h
   taskRunSpecs:
   - pipelineTaskName: rpms-signature-scan
     stepSpecs:
