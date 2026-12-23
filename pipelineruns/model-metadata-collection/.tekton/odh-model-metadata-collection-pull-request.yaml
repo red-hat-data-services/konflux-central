@@ -20,7 +20,7 @@ metadata:
       event == "pull_request"
       && target_branch == "rhoai-3.7"
       && konflux_cluster == "stone-prod-p02"
-      && ( files.all.exists(p, !p.matches('^\\.tekton/')) || ".tekton/odh-model-metadata-collection-pull-reques.yaml".pathChanged() )
+      && ( files.all.exists(p, !p.matches('^\\.tekton/')) || ".tekton/odh-model-metadata-collection-pull-request.yaml".pathChanged() )
 spec:
   params:
   - name: git-url
@@ -28,7 +28,7 @@ spec:
   - name: revision
     value: '{{revision}}'
   - name: output-image
-    value: quay.io/rhoai/odh-model-metadata-collection-rhel9:on-pr-{{pull_request_number}}
+    value: quay.io/rhoai/odh-model-metadata-collection-rhel10:on-pr-{{pull_request_number}}
   - name: rhoai-version
     value: "3.7.0"
   - name: dockerfile

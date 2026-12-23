@@ -28,7 +28,7 @@ spec:
   - name: revision
     value: '{{revision}}'
   - name: output-image
-    value: quay.io/rhoai/odh-model-registry-operator-rhel9:on-pr-{{pull_request_number}}
+    value: quay.io/rhoai/odh-model-registry-operator-rhel10:on-pr-{{pull_request_number}}
   - name: rhoai-version
     value: "3.7.0"
   - name: dockerfile
