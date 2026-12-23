@@ -45,6 +45,7 @@ spec:
   # --- Operator build ---
   - name: operator-output-image
     type: string
+    default: "quay.io/rhoai/odh-rhel10-operator"
     description: "Image repository for the operator build, without a tag; configure it to match the early-gate operator Component"
   - name: fallback-source-branch
     type: string
