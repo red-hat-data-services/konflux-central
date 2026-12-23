@@ -1,7 +1,7 @@
 apiVersion: tekton.dev/v1
 kind: PipelineRun
 metadata:
-  name: odh-workbench-jupyter-univer-461f36db-on-pull-request-{{pull_request_number}}
+  name: odh-workbench-jupyter-unive-294f2ee0-on-pull-request-{{pull_request_number}}
   labels:
     appstudio.openshift.io/application: rhoai-v3-7
     appstudio.openshift.io/component: odh-workbench-jupyter-universal-cuda-py312-v3-7
