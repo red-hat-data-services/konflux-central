@@ -1,23 +1,42 @@
 #!/usr/bin/env python3
 
 import argparse
-import json
+import re
 import sys
 
 import yaml
 
 
-def resolve_source_config(dist_config_path):
-    """Extract the local source config path from a distribution config's extends."""
-    try:
-        with open(dist_config_path) as f:
-            parsed = json.loads(f.read())
-        for ref in parsed.get("extends", []):
-            if "konflux-central//" in ref:
-                return ref.split("//", 1)[1]
-    except Exception:
-        pass
-    return None
+# Matches "github>owner/repo//<path>" preset refs that point back at this
+# repository. Extraction is regex-based (not json.loads) so JSON5 configs
+# with comments parse the same as plain JSON.
+LOCAL_PRESET_REF = re.compile(r"konflux-central//([\w./-]+)")
+
+
+def local_preset_closure(config_path):
+    """Return config_path plus every local preset it transitively extends.
+
+    Walks the extends chain: the file itself, then every
+    konflux-central//<path> reference found in it, recursively. Missing
+    files contribute nothing; unreadable files are skipped.
+    """
+    closure = set()
+    queue = [config_path]
+    while queue:
+        current = queue.pop()
+        if current in closure:
+            continue
+        closure.add(current)
+        try:
+            with open(current) as f:
+                content = f.read()
+        except OSError:
+            continue
+        for match in LOCAL_PRESET_REF.finditer(content):
+            ref = match.group(1)
+            if ref not in closure:
+                queue.append(ref)
+    return closure
 
 
 def main():
@@ -42,6 +61,8 @@ def main():
         changed = set(line.strip() for line in sys.stdin if line.strip())
 
     if not changed:
+        # No changed files means every repo is affected (deliberate: an
+        # empty diff dry-runs everything rather than nothing).
         print("all")
         return
 
@@ -59,21 +80,13 @@ def main():
         dist_config = group["renovate-config"]
         repos_in_group = {repo["name"].split("/")[-1] for repo in group["sync-repositories"]}
 
-        # Check if the distribution config itself changed
-        if dist_config in changed:
-            affected.update(repos_in_group)
-            continue
-
-        # Check if the source config that this distribution extends changed
-        source_path = resolve_source_config(dist_config)
-        if source_path and source_path in changed:
+        # A repo is affected if the distribution config or any local preset
+        # in its extends closure changed.
+        if changed & local_preset_closure(dist_config):
             affected.update(repos_in_group)
 
-    # Check if konflux-central's own config or its source changed
-    if ".github/renovate.json" in changed:
-        affected.add("konflux-central")
-    source_path = resolve_source_config(".github/renovate.json")
-    if source_path and source_path in changed:
+    # Check if konflux-central's own config or its local presets changed
+    if changed & local_preset_closure(".github/renovate.json"):
         affected.add("konflux-central")
 
     if not affected:
