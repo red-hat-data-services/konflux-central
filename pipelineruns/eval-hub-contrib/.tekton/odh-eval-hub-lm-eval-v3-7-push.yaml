@@ -36,6 +36,16 @@ spec:
     value: adapters/lm-eval
   - name: hermetic
     value: true
+  - name: prefetch-input
+    value: |
+      [
+        {
+          "type": "pip",
+          "path": "adapters/lm-eval",
+          "requirements_files": ["requirements.aipcc.lock"],
+          "binary": {"arch": "x86_64,aarch64,ppc64le,s390x"}
+        }
+      ]
   - name: rhoai-version
     value: "3.7.0"
 
