@@ -190,7 +190,7 @@ spec:
       - name: url
         value: https://github.com/red-hat-data-services/rhoai-konflux-tasks.git
       - name: revision
-        value: a5d88a3aa8fecb63edc12bba947b6848beebeaa5
+        value: 04daf89ddfbc0f9061656b1e45cd99f5dd007f47
       - name: pathInRepo
         value: konflux-tekton-tasks/rhoai-init/0.4/rhoai-init.yaml
   - name: init
@@ -866,7 +866,7 @@ spec:
     - name: secret-name
       value: rhoai-konflux-secret
     - name: key-name
-      value: slack-webhook
+      value: $(tasks.rhoai-init.results.slack-webhook-key)
     taskRef:
       resolver: git
       params:
