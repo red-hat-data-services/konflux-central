@@ -47,7 +47,7 @@ spec:
     - linux/x86_64
     - linux-d160-m4xlarge/arm64
   - name: rhoai-version
-    value: "3.6.0"
+    value: "3.6.1"
   pipelineRef:
     params:
     - name: url
