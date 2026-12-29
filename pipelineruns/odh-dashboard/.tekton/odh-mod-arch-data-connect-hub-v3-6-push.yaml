@@ -32,7 +32,7 @@ spec:
   - name: output-image
     value: quay.io/rhoai/odh-mod-arch-data-connect-hub-rhel9:{{target_branch}}
   - name: rhoai-version
-    value: "3.6.0"
+    value: "3.6.1"
   - name: dockerfile
     value: Dockerfile.konflux.data-connect-hub
   - name: path-context
