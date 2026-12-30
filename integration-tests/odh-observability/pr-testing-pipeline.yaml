@@ -1,0 +1,264 @@
+---
+apiVersion: tekton.dev/v1
+kind: PipelineRun
+metadata:
+  name: odh-observability-downstream-e2e
+spec:
+  timeouts:
+    pipeline: 4h
+  pipelineSpec:
+    description: Deploy the downstream observability candidate from the Konflux snapshot and run the digest-gated monitoring E2E suite.
+    params:
+      - name: SNAPSHOT
+        type: string
+        description: The Konflux application snapshot.
+      - name: component-name
+        type: string
+        description: Exact name of the observability build component in the snapshot.
+      - name: ocp-version
+        type: string
+        default: "4.22"
+      - name: test-revision
+        type: string
+        default: main
+        description: Trusted ref in opendatahub-io/odh-observability containing the chart and digest-gated tests.
+    tasks:
+      - name: resolve-candidate
+        params:
+          - name: snapshot
+            value: $(params.SNAPSHOT)
+          - name: component-name
+            value: $(params.component-name)
+        taskSpec:
+          params:
+            - name: snapshot
+            - name: component-name
+          results:
+            - name: image
+              description: Canonical downstream repository@sha256 reference used for both installation and testing.
+          steps:
+            - name: resolve
+              image: quay.io/konflux-ci/konflux-test:stable
+              env:
+                - name: SNAPSHOT
+                  value: $(params.snapshot)
+                - name: COMPONENT_NAME
+                  value: $(params.component-name)
+                - name: SOURCE_REVISION
+                  valueFrom:
+                    fieldRef:
+                      fieldPath: metadata.annotations['pac.test.appstudio.openshift.io/sha']
+                - name: IMAGE_RESULT
+                  value: $(results.image.path)
+              script: |
+                #!/usr/bin/env bash
+                set -euo pipefail
+                : "${COMPONENT_NAME:?missing observability component name}"
+                : "${SOURCE_REVISION:?missing Konflux build revision annotation}"
+                image=$(jq -er --arg component "$COMPONENT_NAME" --arg revision "$SOURCE_REVISION" '
+                  [.components[] | select(.name == $component)]
+                  | if length != 1 then error("expected exactly one snapshot entry for " + $component) else .[0] end
+                  | if .source.git.revision != $revision then error("snapshot image is not from the triggering revision") else .containerImage end
+                  | if type != "string" then error("snapshot is missing a candidate image") else . end
+                  | if test("\\Aquay[.]io/rhoai/odh-observability-rhel9(:[A-Za-z0-9_][A-Za-z0-9_.-]{0,127})?@sha256:[a-f0-9]{64}\\z")
+                    then sub(":[^@]+@"; "@")
+                    else error("expected a digest-pinned downstream odh-observability image") end
+                ' <<< "$SNAPSHOT")
+                printf '%s' "$image" > "$IMAGE_RESULT"
+                printf 'Testing downstream candidate %s\n' "$image"
+      - name: provision-cluster
+        runAfter: [resolve-candidate]
+        taskRef:
+          resolver: git
+          params:
+            - name: url
+              value: https://github.com/openshift/konflux-tasks
+            - name: revision
+              value: 9751a2028f2b3b88e4204d5c42de8eda4ebb466f
+            - name: pathInRepo
+              value: tasks/provision-ephemeral-cluster/0.1/provision-ephemeral-cluster.yaml
+        params:
+          - name: ownerName
+            value: $(context.pipelineRun.name)
+          - name: ownerUid
+            value: $(context.pipelineRun.uid)
+          - name: workflow
+            value: hypershift-hostedcluster-workflow
+          - name: clusterProfile
+            value: aws-konflux-prod
+          - name: timeout
+            value: 1h
+          - name: releases
+            value: >-
+              {"latest":{"release":{"channel":"stable","version":"$(params.ocp-version)","architecture":"multi"}}}
+          - name: env
+            value: '{"COMPUTE_NODE_TYPE":"m5.2xlarge","HYPERSHIFT_NODE_COUNT":"3","HOSTED_MANAGEMENT_CLUSTER":"hosted-mgmt2"}'
+      - name: deploy-and-test
+        timeout: 2h45m
+        params:
+          - name: candidate
+            value: $(tasks.resolve-candidate.results.image)
+          - name: cluster-credentials
+            value: $(tasks.provision-cluster.results.secretRef)
+          - name: test-revision
+            value: $(params.test-revision)
+        taskSpec:
+          params:
+            - name: candidate
+            - name: cluster-credentials
+            - name: test-revision
+          volumes:
+            - name: scratch
+              emptyDir: {}
+            - name: credentials
+              secret:
+                secretName: $(params.cluster-credentials)
+            - name: pull-credentials
+              secret:
+                secretName: odh-observability-e2e-pull
+          steps:
+            - name: checkout-tests
+              image: quay.io/rhoai/rhoai-task-toolset:odh-observability
+              env:
+                - name: TEST_REVISION
+                  value: $(params.test-revision)
+              volumeMounts:
+                - name: scratch
+                  mountPath: /work
+              script: |
+                #!/usr/bin/env bash
+                set -euo pipefail
+                git init /work/source
+                git -C /work/source fetch --depth 1 -- https://github.com/opendatahub-io/odh-observability.git "$TEST_REVISION"
+                git -C /work/source checkout --detach FETCH_HEAD
+                git -C /work/source log -1 --format='Test source: %H'
+            - name: configure-cluster
+              image: quay.io/rhoai/rhoai-task-toolset:odh-observability
+              env:
+                - name: KUBECONFIG
+                  value: /credentials/kubeconfig
+              volumeMounts:
+                - name: credentials
+                  mountPath: /credentials
+                  readOnly: true
+                - name: pull-credentials
+                  mountPath: /pull-credentials
+                  readOnly: true
+              script: |
+                #!/usr/bin/env bash
+                set -euo pipefail
+
+                # HyperShift distributes the repository-scoped pull credential to
+                # workloads including the namespace-proxy sidecars.
+                oc create secret generic additional-pull-secret -n kube-system \
+                  --type=kubernetes.io/dockerconfigjson \
+                  --from-file=.dockerconfigjson=/pull-credentials/.dockerconfigjson \
+                  --dry-run=client -o yaml | oc apply -f -
+                timeout 10m bash -euc '
+                  until oc get daemonset global-pull-secret-syncer -n kube-system >/dev/null 2>&1; do sleep 5; done
+                '
+                oc rollout status daemonset/global-pull-secret-syncer -n kube-system --timeout=5m
+
+                # The chart's webhook certificate must exist before its manager
+                # can start. The monitoring suite installs the other operands.
+                oc apply -f - <<'EOF'
+                apiVersion: v1
+                kind: Namespace
+                metadata:
+                  name: cert-manager-operator
+                ---
+                apiVersion: operators.coreos.com/v1
+                kind: OperatorGroup
+                metadata:
+                  name: cert-manager-operator
+                  namespace: cert-manager-operator
+                spec:
+                  targetNamespaces:
+                    - cert-manager-operator
+                ---
+                apiVersion: operators.coreos.com/v1alpha1
+                kind: Subscription
+                metadata:
+                  name: openshift-cert-manager-operator
+                  namespace: cert-manager-operator
+                spec:
+                  name: openshift-cert-manager-operator
+                  channel: stable-v1
+                  source: redhat-operators
+                  sourceNamespace: openshift-marketplace
+                  installPlanApproval: Automatic
+                EOF
+                timeout 15m bash -euc '
+                  until oc get deployment cert-manager-webhook -n cert-manager >/dev/null 2>&1; do sleep 5; done
+                '
+                oc rollout status deployment/cert-manager-webhook -n cert-manager --timeout=5m
+                # Deployment readiness alone does not prove API-server trust in the webhook.
+                for attempt in $(seq 1 30); do
+                  if oc create --dry-run=server -f - <<'EOF'
+                apiVersion: cert-manager.io/v1
+                kind: Issuer
+                metadata:
+                  generateName: observability-webhook-probe-
+                  namespace: cert-manager
+                spec:
+                  selfSigned: {}
+                EOF
+                  then
+                    exit 0
+                  fi
+                  sleep 10
+                done
+                echo 'cert-manager admission webhook did not become ready' >&2
+                exit 1
+            - name: deploy-candidate
+              image: quay.io/rhoai/rhoai-task-toolset:odh-observability
+              env:
+                - name: KUBECONFIG
+                  value: /credentials/kubeconfig
+                - name: CANDIDATE_IMAGE
+                  value: $(params.candidate)
+              volumeMounts:
+                - name: scratch
+                  mountPath: /work
+                - name: credentials
+                  mountPath: /credentials
+                  readOnly: true
+              script: |
+                #!/bin/sh
+                set -eu
+                # The chart joins repository and tag with a colon for both the
+                # manager image and OPERATOR_IMAGE. Preserve repo@sha256:digest.
+                helm upgrade --install odh-observability /work/source/charts/odh-observability \
+                  --namespace redhat-ods-monitoring --create-namespace --wait --timeout 10m \
+                  --set-string operatorNamespace=redhat-ods-monitoring \
+                  --set-string image.repository="${CANDIDATE_IMAGE%:*}" \
+                  --set-string image.tag="${CANDIDATE_IMAGE##*:}"
+            - name: monitoring-e2e
+              image: quay.io/rhoai/rhoai-task-toolset:odh-observability
+              computeResources:
+                requests:
+                  cpu: "2"
+                  memory: 4Gi
+                limits:
+                  cpu: "4"
+                  memory: 8Gi
+              workingDir: /work/source
+              env:
+                - name: KUBECONFIG
+                  value: /credentials/kubeconfig
+                - name: E2E_TEST_DOWNSTREAM_IMAGE
+                  value: $(params.candidate)
+                - name: E2E_TEST_INSTALL_OPERATORS
+                  value: "true"
+                - name: E2E_TEST_OLM_TIMEOUT
+                  value: 15m
+              volumeMounts:
+                - name: scratch
+                  mountPath: /work
+                - name: credentials
+                  mountPath: /credentials
+                  readOnly: true
+              script: |
+                #!/usr/bin/env bash
+                set -euo pipefail
+                make e2e-test-monitoring-downstream
