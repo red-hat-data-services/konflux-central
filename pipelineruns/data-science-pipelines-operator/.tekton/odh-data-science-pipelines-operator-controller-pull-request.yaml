@@ -31,6 +31,16 @@ spec:
     - io.openshift.tags=odh-data-science-pipelines-operator-controller
   - name: output-image
     value: quay.io/rhoai/odh-data-science-pipelines-operator-controller-rhel9:on-pr-{{pull_request_number}}
+  - name: build-args
+    value:
+    - LABEL_COM_REDHAT_COMPONENT=odh-data-science-pipelines-operator-controller-container
+    - LABEL_NAME=managed-open-data-hub/odh-data-science-pipelines-operator-controller-rhel9
+    - LABEL_DESCRIPTION=Manages lifecycle of Data Science Pipelines Custom Resources and associated Kubernetes resources
+    - LABEL_SUMMARY=odh-data-science-pipelines-operator-controller
+    - LABEL_MAINTAINER=managed-open-data-hub@redhat.com
+    - LABEL_DISPLAY_NAME=data-science-pipelines-operator-controller
+    - LABEL_K8S_DESCRIPTION=data-science-pipelines-operator-controller
+    - LABEL_LICENSE_TERMS=https://www.redhat.com/licenses/Red_Hat_Standard_EULA_20191108.pdf
   - name: dockerfile
     value: Dockerfile.konflux
   - name: path-context
