@@ -1,0 +1,23 @@
+---
+apiVersion: appstudio.redhat.com/v1beta2
+kind: IntegrationTestScenario
+metadata:
+  name: odh-observability-downstream-e2e
+  namespace: rhoai-tenant
+spec:
+  application: rhoai-v3-7
+  contexts:
+    - name: component_odh-observability-v3-7
+  params:
+    - name: component-name
+      value: odh-observability-v3-7
+  resolverRef:
+    resolver: git
+    resourceKind: pipelinerun
+    params:
+      - name: url
+        value: https://github.com/red-hat-data-services/konflux-central.git
+      - name: revision
+        value: main
+      - name: pathInRepo
+        value: integration-tests/odh-observability/pr-testing-pipeline.yaml
