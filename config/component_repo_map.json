@@ -176,7 +176,8 @@
     "odh-workbench-jupyter-tensorflow-rocm-py312": "IMAGE_FROM_TEKTON",
     "odh-workbench-jupyter-trustyai-cpu-py312": "IMAGE_FROM_TEKTON",
     "odh-workbench-codeserver-minimal-cpu-py312": "IMAGE_FROM_TEKTON",
-    "odh-workbench-jupyter-universal-cpu-py312": "IMAGE_FROM_TEKTON"
+    "odh-workbench-jupyter-universal-cpu-py312": "IMAGE_FROM_TEKTON",
+    "odh-workbench-jupyter-universal-cuda-py312": "rhoai/odh-workbench-jupyter-universal-cuda-py312-rhel9"
   },
   "notebooks-pz": {
     "odh-workbench-jupyter-pytorch-spyre-py312": "IMAGE_FROM_TEKTON"
